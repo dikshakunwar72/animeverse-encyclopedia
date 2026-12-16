@@ -1,0 +1,78 @@
+@import "tailwindcss";
+
+/* Dark mode is toggled by the `dark` class on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-sans: "Outfit", system-ui, sans-serif;
+  --font-jp: "Zen Kaku Gothic New", "Outfit", sans-serif;
+
+  /* Brand palette */
+  --color-midnight-950: #07051a;
+  --color-midnight-900: #0d0a1f;
+  --color-midnight-800: #16122e;
+  --color-midnight-700: #221c42;
+  --color-sakura-400: #f472b6;
+  --color-sakura-300: #f9a8d4;
+  --color-cream-50: #fdfbf7;
+  --color-cream-100: #f7f2ea;
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-twinkle: twinkle 3s ease-in-out infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 1; }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  html {
+    @apply bg-cream-50 text-slate-800 antialiased;
+    font-family: var(--font-sans);
+  }
+  html.dark {
+    @apply bg-midnight-950 text-slate-200;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-violet-500;
+  }
+}
+
+@layer components {
+  .text-gradient {
+    @apply bg-gradient-to-r from-violet-500 via-fuchsia-400 to-sakura-400 bg-clip-text text-transparent;
+  }
+  .card {
+    @apply rounded-2xl border border-violet-200/70 bg-white/80 shadow-sm backdrop-blur
+           dark:border-white/10 dark:bg-midnight-800/60;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-fuchsia-500
+           px-5 py-2.5 font-semibold text-white shadow-lg shadow-violet-600/25 transition
+           hover:shadow-fuchsia-500/40 hover:brightness-110 active:scale-[.98] disabled:opacity-50;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border border-violet-300 px-5 py-2.5
+           font-semibold text-violet-700 transition hover:bg-violet-100
+           dark:border-white/15 dark:text-violet-200 dark:hover:bg-white/5;
+  }
+  .skeleton {
+    @apply rounded-lg bg-[linear-gradient(90deg,var(--tw-gradient-stops))] from-violet-100 via-violet-50 to-violet-100
+           bg-[length:200%_100%] animate-shimmer dark:from-white/5 dark:via-white/10 dark:to-white/5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
