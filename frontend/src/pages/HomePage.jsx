@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import AnimeShelf from '../components/anime/AnimeShelf'
+import CharacterCard, { CharacterImage } from '../components/characters/CharacterCard'
 import NightSky from '../components/ui/NightSky'
 import { ErrorState, PhaseNotice, SectionHeading } from '../components/ui/States'
 import { CURRENT_PHASE, roadmap } from '../config/navigation'
@@ -38,6 +39,10 @@ export default function HomePage() {
   const navigate = useNavigate()
   const home = useApi('/home/')
   const categories = useApi('/categories/')
+  const spotlight = useApi('/characters/spotlight/')
+  const facets = useApi('/characters/facets/')
+  const cotd = spotlight.data?.character_of_the_day
+  const cotdIntro = cotd?.paragraphs.find((p) => p.every((s) => !s.spoiler))
   const d = home.data
 
   const onSearch = (e) => {
@@ -60,18 +65,19 @@ export default function HomePage() {
             An encyclopedia of anime series, films and the characters who live in them, with ratings that always name their source.
           </p>
           <form onSubmit={onSearch} role="search" className="mx-auto mt-10 flex max-w-xl items-center gap-2 rounded-full border border-violet-200 bg-white/90 p-1.5 shadow-xl shadow-violet-500/10 backdrop-blur dark:border-white/10 dark:bg-midnight-800/80">
-            <label htmlFor="hero-search" className="sr-only">Search anime</label>
-            <input id="hero-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search anime titles…"
+            <label htmlFor="hero-search" className="sr-only">Search anime and characters</label>
+            <input id="hero-search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search anime or characters…"
               className="min-w-0 flex-1 bg-transparent px-4 py-2 outline-none placeholder:text-slate-400" />
             <button type="submit" className="btn-primary" disabled={!query.trim()}>Search</button>
           </form>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Link to="/anime" className="btn-ghost">Browse the directory</Link>
+              <Link to="/characters" className="btn-ghost">Character encyclopedia</Link>
             <Link to="/random/anime" className="btn-ghost">✦ Surprise me</Link>
           </div>
           {d && (
             <dl className="mx-auto mt-10 flex max-w-md justify-center gap-10 text-center">
-              {[['Anime', d.stats.anime], ['Studios', d.stats.studios], ['Genres', d.stats.genres]].map(([l, v]) => (
+              {[['Anime', d.stats.anime], ['Characters', facets.data?.total], ['Studios', d.stats.studios]].filter(([, v]) => v != null).map(([l, v]) => (
                 <div key={l}><dt className="text-xs tracking-widest text-slate-500 uppercase">{l}</dt><dd className="font-display text-2xl font-bold">{formatNumber(v)}</dd></div>
               ))}
             </dl>
@@ -142,8 +148,30 @@ export default function HomePage() {
           </div>
         </section>
 
-        <div className="grid gap-4 md:grid-cols-3">
-          <PhaseNotice phase={3} title="Character of the day">Picked daily from verified character profiles once they are imported.</PhaseNotice>
+        {cotd && (
+          <section aria-labelledby="cotd-h" className="grid gap-6 lg:grid-cols-[22rem_1fr]">
+            <Link to={`/characters/${cotd.slug}`} className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-600 via-violet-700 to-midnight-900 p-6 text-white shadow-2xl shadow-fuchsia-900/20">
+              <p className="text-xs font-semibold tracking-[0.3em] text-sakura-300 uppercase">Character of the day</p>
+              <div className="mt-4 flex gap-4">
+                <CharacterImage src={cotd.image} name={cotd.name} className="aspect-[3/4] w-28 shrink-0 rounded-2xl ring-2 ring-white/30 transition group-hover:rotate-[-2deg]" />
+                <div className="min-w-0">
+                  <h2 id="cotd-h" className="font-display text-xl leading-tight font-bold">{cotd.name}</h2>
+                  {cotd.name_native && <p className="font-jp text-sm text-white/70" lang="ja">{cotd.name_native}</p>}
+                  <p className="mt-2 text-xs text-white/80">{cotd.primary_anime?.title}</p>
+                  {cotdIntro && <p className="mt-2 line-clamp-4 text-sm text-white/85">{cotdIntro.map((s) => s.text).join('')}</p>}
+                </div>
+              </div>
+            </Link>
+            <div className="min-w-0">
+              <SectionHeading title="Popular characters" subtitle="Most favourited by AniList users." to="/characters" />
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-6">
+                {spotlight.data.popular.slice(0, 12).map((c, i) => <CharacterCard key={c.slug} character={c} rank={i + 1} />)}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <div className="grid gap-4 md:grid-cols-2">
           <PhaseNotice phase={6} title="Latest community reviews">Member reviews, with spoiler tags and helpful votes.</PhaseNotice>
           <PhaseNotice phase={4} title="Global rankings">MyAnimeList and AniList rankings side by side, each with its source.</PhaseNotice>
         </div>
@@ -153,9 +181,9 @@ export default function HomePage() {
           <div className="grid gap-4 md:grid-cols-2">
             <article className="card p-5">
               <p className="text-xs text-slate-500">{d?.data_updated_at ? formatDate(d.data_updated_at) : ''}</p>
-              <h3 className="mt-1 font-semibold">The anime directory is live</h3>
+              <h3 className="mt-1 font-semibold">The character encyclopedia is open</h3>
               <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                {d ? `${formatNumber(d.stats.anime)} titles` : 'The catalog'} across twenty collections, including all Studio Ghibli features, with AniList scores and vote distributions.
+                {facets.data ? `${formatNumber(facets.data.total)} characters` : 'Characters'} with voice actors in every language AniList lists, sourced relationships and a spoiler switch, across {d ? formatNumber(d.stats.anime) : 'all'} catalog titles.
               </p>
             </article>
             <article className="card p-5">

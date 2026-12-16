@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import AnimeShelf from '../components/anime/AnimeShelf'
+import AnimeCast from '../components/characters/AnimeCast'
 import ExternalRatings from '../components/ratings/ExternalRatings'
 import ScoreDistribution from '../components/ratings/ScoreDistribution'
 import { ErrorState, PhaseNotice } from '../components/ui/States'
@@ -149,9 +150,7 @@ export default function AnimeDetailPage() {
 
             <section aria-labelledby="characters">
               <h2 id="characters" className="font-display mb-3 text-xl font-bold">Characters & voice actors</h2>
-              <PhaseNotice phase={3} title="Character encyclopedia">
-                Verified character profiles, voice actors and relationships for this title are being imported next.
-              </PhaseNotice>
+              <AnimeCast slug={a.slug} />
             </section>
           </div>
 

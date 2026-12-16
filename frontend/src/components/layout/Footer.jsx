@@ -33,7 +33,7 @@ export default function Footer() {
       </div>
       <p className="border-t border-violet-200/60 py-6 text-center text-xs text-slate-500 dark:border-white/5">
         © {YEAR} ANIMEVERSE · A fan-made, non-commercial encyclopedia. Anime titles, artwork and characters belong to their respective owners.
-        <br />Anime data and images from{' '}
+        <br />Anime and character data and images from{' '}
         <a href="https://anilist.co" target="_blank" rel="noopener noreferrer" className="underline hover:text-violet-600">AniList</a>.
       </p>
     </footer>

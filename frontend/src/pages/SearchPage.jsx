@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import AnimeGrid from '../components/anime/AnimeGrid'
+import CharacterCard, { CharacterImage } from '../components/characters/CharacterCard'
 import Pagination from '../components/ui/Pagination'
 import { EmptyState, ErrorState, PhaseNotice } from '../components/ui/States'
 import { useApi } from '../hooks/useApi'
@@ -15,6 +16,8 @@ export default function SearchPage() {
 
   const anime = useApi(q ? '/anime/' : null, { q, page, page_size: 24 })
   const studios = useApi(q ? '/studios/' : null, { q, page_size: 8 })
+  const characters = useApi(q ? '/characters/' : null, { q, page_size: 12 })
+  const voiceActors = useApi(q ? '/voice-actors/' : null, { q, page_size: 8 })
 
   const submit = (e) => {
     e.preventDefault()
@@ -25,7 +28,7 @@ export default function SearchPage() {
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
       <form onSubmit={submit} role="search" className="mx-auto flex max-w-2xl gap-2">
         <label htmlFor="search-page" className="sr-only">Search</label>
-        <input id="search-page" autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder="Search anime titles in English, romaji or Japanese…"
+        <input id="search-page" autoFocus value={input} onChange={(e) => setInput(e.target.value)} placeholder="Search anime, characters, voice actors, studios…"
           className="min-w-0 flex-1 rounded-full border border-violet-200 bg-white px-5 py-3 dark:border-white/10 dark:bg-midnight-800" />
         <button className="btn-primary" disabled={!input.trim()}>Search</button>
       </form>
@@ -48,6 +51,32 @@ export default function SearchPage() {
               </ul>
             </section>
           )}
+          {characters.data?.count > 0 && (
+            <section aria-labelledby="character-results">
+              <div className="mb-4 flex items-baseline justify-between">
+                <h2 id="character-results" className="font-semibold">Characters <span className="text-slate-500">· {characters.data.count}</span></h2>
+                {characters.data.count > 12 && <Link to={`/characters?q=${encodeURIComponent(q)}`} className="text-sm font-semibold text-violet-600 hover:underline dark:text-violet-300">All character results →</Link>}
+              </div>
+              <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                {characters.data.results.map((c) => <CharacterCard key={c.slug} character={c} />)}
+              </div>
+            </section>
+          )}
+          {voiceActors.data?.results?.length > 0 && (
+            <section aria-labelledby="va-results">
+              <h2 id="va-results" className="mb-3 font-semibold">Voice actors</h2>
+              <ul className="flex flex-wrap gap-3">
+                {voiceActors.data.results.map((v) => (
+                  <li key={v.slug}>
+                    <Link to={`/voice-actors/${v.slug}`} className="card flex items-center gap-2 py-1.5 pr-4 pl-1.5 text-sm hover:shadow-md">
+                      <CharacterImage src={v.image} name={v.name} className="h-9 w-9 rounded-full" />
+                      {v.name} <span className="text-xs text-slate-500">{v.language}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section aria-labelledby="anime-results" aria-live="polite">
             <h2 id="anime-results" className="mb-4 font-semibold">
               Anime {anime.data && <span className="text-slate-500">· {anime.data.count} results for “{q}”</span>}
@@ -58,9 +87,7 @@ export default function SearchPage() {
               ) : <AnimeGrid items={anime.data?.results || []} loading={anime.loading} />}
             <Pagination page={page} totalPages={anime.data?.total_pages} onChange={(p) => setParams({ q, page: String(p) })} />
           </section>
-          <PhaseNotice phase={7} title="Characters, voice actors and reviews">
-            Search currently covers anime titles and studios. It will expand as the character encyclopedia and community features arrive.
-          </PhaseNotice>
+          <PhaseNotice phase={6} title="Review search">Searching community reviews arrives with the community features.</PhaseNotice>
         </div>
       )}
     </div>

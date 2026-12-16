@@ -4,14 +4,18 @@ import { plannedRoutes } from './config/navigation'
 import AboutPage from './pages/AboutPage'
 import AnimeDetailPage from './pages/AnimeDetailPage'
 import AnimeDirectoryPage from './pages/AnimeDirectoryPage'
+import CharacterDetailPage from './pages/CharacterDetailPage'
+import CharacterEncyclopediaPage from './pages/CharacterEncyclopediaPage'
 import ComingSoonPage from './pages/ComingSoonPage'
 import GenreExplorerPage from './pages/GenreExplorerPage'
 import GhibliPage from './pages/GhibliPage'
 import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
 import RandomAnimePage from './pages/RandomAnimePage'
+import RandomCharacterPage from './pages/RandomCharacterPage'
 import SearchPage from './pages/SearchPage'
 import TrendingPage from './pages/TrendingPage'
+import VoiceActorPage from './pages/VoiceActorPage'
 
 const router = createBrowserRouter([
   {
@@ -26,6 +30,10 @@ const router = createBrowserRouter([
       { path: 'ghibli', element: <GhibliPage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'random/anime', element: <RandomAnimePage /> },
+      { path: 'characters', element: <CharacterEncyclopediaPage /> },
+      { path: 'characters/:slug', element: <CharacterDetailPage /> },
+      { path: 'voice-actors/:slug', element: <VoiceActorPage /> },
+      { path: 'random/character', element: <RandomCharacterPage /> },
       { path: 'about', element: <AboutPage /> },
       // Routes for features in later phases render an honest status page.
       ...plannedRoutes.map((r) => ({
