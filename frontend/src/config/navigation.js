@@ -3,21 +3,23 @@
 // pages say so honestly instead of showing fake content.
 
 export const mainNav = [
-  { to: '/anime', label: 'Anime', phase: 2 },
+  { to: '/anime', label: 'Anime' },
+  { to: '/genres', label: 'Genres' },
   { to: '/characters', label: 'Characters', phase: 3 },
-  { to: '/rankings', label: 'Rankings', phase: 4 },
-  { to: '/ghibli', label: 'Ghibli', phase: 2 },
-  { to: '/awards', label: 'Awards', phase: 6 },
+  { to: '/trending', label: 'Trending' },
+  { to: '/ghibli', label: 'Ghibli' },
 ]
 
 export const footerNav = [
   {
     title: 'Explore',
     links: [
-      { to: '/anime', label: 'Anime Directory', phase: 2 },
-      { to: '/genres', label: 'Genre Explorer', phase: 2 },
-      { to: '/trending', label: 'Trending', phase: 4 },
-      { to: '/random/anime', label: 'Random Anime', phase: 7 },
+      { to: '/anime', label: 'Anime Directory' },
+      { to: '/genres', label: 'Genre Explorer' },
+      { to: '/trending', label: 'Trending' },
+      { to: '/rankings', label: 'Global Rankings', phase: 4 },
+      { to: '/awards', label: 'Anime Awards', phase: 6 },
+      { to: '/random/anime', label: 'Random Anime' },
     ],
   },
   {
@@ -52,13 +54,13 @@ export const roadmap = [
   { phase: 9, title: 'Testing & Deployment', detail: 'Full test pass, optimization, deployment, docs.' },
 ]
 
-export const CURRENT_PHASE = 1
+// The next phase to be built. Everything before it is done.
+export const CURRENT_PHASE = 3
 
 // Every planned route, used to render an honest "in progress" page.
 export const plannedRoutes = [
   ...mainNav,
   ...footerNav.flatMap((g) => g.links),
-  { to: '/search', label: 'Search', phase: 7 },
   { to: '/login', label: 'Log in', phase: 5 },
   { to: '/register', label: 'Create account', phase: 5 },
 ].filter((r, i, all) => r.phase && all.findIndex((x) => x.to === r.to) === i)

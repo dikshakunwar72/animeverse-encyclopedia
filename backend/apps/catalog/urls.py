@@ -1,0 +1,16 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("home/", views.home, name="home"),
+    path("anime/", views.AnimeListView.as_view(), name="anime-list"),
+    path("anime/random/", views.random_anime, name="anime-random"),
+    path("anime/<slug:slug>/", views.AnimeDetailView.as_view(), name="anime-detail"),
+    path("genres/", views.genre_list, name="genre-list"),
+    path("categories/", views.category_list, name="category-list"),
+    path("categories/<slug:slug>/", views.category_detail, name="category-detail"),
+    path("studios/", views.StudioListView.as_view(), name="studio-list"),
+    path("ghibli/", views.ghibli, name="ghibli"),
+    path("sync-status/", views.sync_status, name="sync-status"),
+]

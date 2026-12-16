@@ -1,10 +1,8 @@
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { roadmap } from '../config/navigation'
 
 /** Honest page for routes whose feature is scheduled for a later phase. */
 export default function ComingSoonPage({ label, phase }) {
-  const [params] = useSearchParams()
-  const query = params.get('q')
   const step = roadmap.find((r) => r.phase === phase)
 
   return (
@@ -14,11 +12,6 @@ export default function ComingSoonPage({ label, phase }) {
       </div>
       <p className="text-sm font-semibold tracking-widest text-violet-600 uppercase dark:text-violet-300">Arrives in Phase {phase}</p>
       <h1 className="font-display mt-2 text-3xl font-bold sm:text-4xl">{label}</h1>
-      {query && (
-        <p className="mt-4 text-slate-600 dark:text-slate-400">
-          You searched for <strong className="text-slate-900 dark:text-white">“{query}”</strong>. Search is not live yet, so there are no results to show.
-        </p>
-      )}
       {step && (
         <p className="mt-4 text-slate-600 dark:text-slate-400">
           This section is part of <strong>{step.title}</strong>: {step.detail}
