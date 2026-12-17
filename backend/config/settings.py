@@ -45,12 +45,14 @@ INSTALLED_APPS = [
     # Third-party
     "rest_framework",
     "rest_framework_simplejwt",
+    "rest_framework_simplejwt.token_blacklist",
     "corsheaders",
     # Local apps
     "apps.core",
     "apps.accounts",
     "apps.catalog",
     "apps.characters",
+    "apps.library",
 ]
 
 MIDDLEWARE = [
@@ -123,6 +125,12 @@ REST_FRAMEWORK = {
     ),
     "DEFAULT_PAGINATION_CLASS": "apps.core.pagination.StandardPagination",
     "PAGE_SIZE": 24,
+    # Brute-force protection for the auth endpoints (views opt in with throttle_scope).
+    "DEFAULT_THROTTLE_RATES": {
+        "login": os.getenv("THROTTLE_LOGIN", "10/min"),
+        "register": os.getenv("THROTTLE_REGISTER", "20/hour"),
+        "password": os.getenv("THROTTLE_PASSWORD", "10/hour"),
+    },
     # `?format=` is used to filter anime by format (TV, MOVIE...), not to pick a renderer.
     "URL_FORMAT_OVERRIDE": None,
 }
@@ -131,7 +139,18 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "AUTH_HEADER_TYPES": ("Bearer",),
+    # Each refresh issues a new refresh token and revokes the old one, so a
+    # stolen refresh token stops working once the real user refreshes.
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
+    "UPDATE_LAST_LOGIN": True,
 }
+
+# Uploads (avatars) are capped well below anything abusive; the avatar view
+# also checks size and re-encodes every image.
+DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
+AVATAR_MAX_BYTES = 2 * 1024 * 1024
 
 # CORS: only the frontend origin(s) may call the API from a browser.
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")

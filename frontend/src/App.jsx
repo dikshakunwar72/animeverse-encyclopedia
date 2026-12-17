@@ -1,6 +1,8 @@
+import { lazy, Suspense } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import Layout from './components/layout/Layout'
 import { plannedRoutes } from './config/navigation'
+import RequireAuth from './components/auth/RequireAuth'
 import AboutPage from './pages/AboutPage'
 import AnimeDetailPage from './pages/AnimeDetailPage'
 import AnimeDirectoryPage from './pages/AnimeDirectoryPage'
@@ -17,6 +19,19 @@ import RandomCharacterPage from './pages/RandomCharacterPage'
 import SearchPage from './pages/SearchPage'
 import TrendingPage from './pages/TrendingPage'
 import VoiceActorPage from './pages/VoiceActorPage'
+
+// Account pages load on demand, keeping the main bundle small.
+const CollectionPage = lazy(() => import('./pages/account/CollectionPage'))
+const CollectionsPage = lazy(() => import('./pages/account/CollectionsPage'))
+const DashboardPage = lazy(() => import('./pages/account/DashboardPage'))
+const FavoritesPage = lazy(() => import('./pages/account/FavoritesPage'))
+const LoginPage = lazy(() => import('./pages/account/LoginPage'))
+const ProfilePage = lazy(() => import('./pages/account/ProfilePage'))
+const RegisterPage = lazy(() => import('./pages/account/RegisterPage'))
+const SettingsPage = lazy(() => import('./pages/account/SettingsPage'))
+const WatchlistPage = lazy(() => import('./pages/account/WatchlistPage'))
+
+const page = (el) => <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-16"><div className="skeleton h-64 rounded-3xl" /></div>}>{el}</Suspense>
 
 const router = createBrowserRouter([
   {
@@ -37,6 +52,15 @@ const router = createBrowserRouter([
       { path: 'voice-actors/:slug', element: <VoiceActorPage /> },
       { path: 'random/character', element: <RandomCharacterPage /> },
       { path: 'about', element: <AboutPage /> },
+      { path: 'login', element: page(<LoginPage />) },
+      { path: 'register', element: page(<RegisterPage />) },
+      { path: 'me', element: page(<RequireAuth><DashboardPage /></RequireAuth>) },
+      { path: 'me/watchlist', element: page(<RequireAuth><WatchlistPage /></RequireAuth>) },
+      { path: 'me/favorites', element: page(<RequireAuth><FavoritesPage /></RequireAuth>) },
+      { path: 'me/collections', element: page(<RequireAuth><CollectionsPage /></RequireAuth>) },
+      { path: 'settings', element: page(<RequireAuth><SettingsPage /></RequireAuth>) },
+      { path: 'collections/:id', element: page(<CollectionPage />) },
+      { path: 'u/:username', element: page(<ProfilePage />) },
       // Routes for features in later phases render an honest status page.
       ...plannedRoutes.map((r) => ({
         path: r.to.slice(1),

@@ -1,8 +1,11 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import { mainNav } from '../../config/navigation'
+import { ACCOUNT_LINKS, mainNav } from '../../config/navigation'
 import Logo from './Logo'
 import ThemeToggle from './ThemeToggle'
+import UserMenu from './UserMenu'
+import { useAuth } from '../../store/authStore'
+import { logout } from '../../lib/auth'
 
 const linkClass = ({ isActive }) =>
   `rounded-full px-4 py-2 text-sm font-medium transition ${
@@ -13,6 +16,7 @@ const linkClass = ({ isActive }) =>
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const user = useAuth((s) => s.user)
 
   return (
     <header className="sticky top-0 z-40 border-b border-violet-200/60 bg-cream-50/80 backdrop-blur-xl dark:border-white/5 dark:bg-midnight-950/75">
@@ -37,7 +41,7 @@ export default function Navbar() {
             </svg>
           </Link>
           <ThemeToggle />
-          <Link to="/login" className="btn-primary hidden !py-2 text-sm sm:inline-flex">Log in</Link>
+          <UserMenu />
           <button
             type="button"
             className="grid h-10 w-10 place-items-center rounded-full md:hidden"
@@ -54,11 +58,16 @@ export default function Navbar() {
 
       {open && (
         <ul className="space-y-1 border-t border-violet-200/60 px-4 py-3 md:hidden dark:border-white/5">
-          {[...mainNav, { to: '/login', label: 'Log in' }].map((item) => (
+          {[...mainNav, ...(user ? ACCOUNT_LINKS.map(([to, label]) => ({ to, label })) : [{ to: '/login', label: 'Log in' }, { to: '/register', label: 'Create account' }])].map((item) => (
             <li key={item.to}>
-              <NavLink to={item.to} className={(s) => `block ${linkClass(s)}`} onClick={() => setOpen(false)}>{item.label}</NavLink>
+              <NavLink to={item.to} end className={(s) => `block ${linkClass(s)}`} onClick={() => setOpen(false)}>{item.label}</NavLink>
             </li>
           ))}
+          {user && (
+            <li>
+              <button type="button" className="block w-full rounded-full px-4 py-2 text-left text-sm font-medium text-rose-600" onClick={() => { setOpen(false); logout() }}>Log out</button>
+            </li>
+          )}
         </ul>
       )}
     </header>

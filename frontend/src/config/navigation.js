@@ -54,13 +54,20 @@ export const roadmap = [
   { phase: 9, title: 'Testing & Deployment', detail: 'Full test pass, optimization, deployment, docs.' },
 ]
 
+// Links in the signed-in user's menu.
+export const ACCOUNT_LINKS = [
+  ['/me', 'Dashboard'],
+  ['/me/watchlist', 'Watchlist'],
+  ['/me/favorites', 'Favourites'],
+  ['/me/collections', 'Collections'],
+  ['/settings', 'Settings'],
+]
+
 // The next phase to be built. Everything before it is done.
-export const CURRENT_PHASE = 5
+export const CURRENT_PHASE = 6
 
 // Every planned route, used to render an honest "in progress" page.
 export const plannedRoutes = [
   ...mainNav,
   ...footerNav.flatMap((g) => g.links),
-  { to: '/login', label: 'Log in', phase: 5 },
-  { to: '/register', label: 'Create account', phase: 5 },
 ].filter((r, i, all) => r.phase && all.findIndex((x) => x.to === r.to) === i)

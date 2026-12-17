@@ -5,12 +5,14 @@ export const useThemeStore = create(
   persist(
     (set, get) => ({
       theme: 'dark',
-      toggleTheme: () => {
-        const theme = get().theme === 'dark' ? 'light' : 'dark'
-        document.documentElement.classList.toggle('dark', theme === 'dark')
-        set({ theme })
-      },
+      toggleTheme: () => applyTheme(get().theme === 'dark' ? 'light' : 'dark'),
     }),
     { name: 'av-theme' },
   ),
 )
+
+export function applyTheme(theme) {
+  if (theme !== 'dark' && theme !== 'light') return
+  document.documentElement.classList.toggle('dark', theme === 'dark')
+  if (useThemeStore.getState().theme !== theme) useThemeStore.setState({ theme })
+}

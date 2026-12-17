@@ -66,8 +66,24 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 | Method | Endpoint                     | Description |
 |--------|------------------------------|-------------|
 | GET    | `/api/health/`               | API + database status |
-| POST   | `/api/auth/token/`           | Obtain JWT access/refresh pair |
-| POST   | `/api/auth/token/refresh/`   | Refresh an access token |
+| POST   | `/api/auth/register/`        | Create an account (`username`, `email`, `password`, optional `display_name`); returns the user and tokens |
+| POST   | `/api/auth/token/`           | Log in with username **or** email; returns access/refresh tokens |
+| POST   | `/api/auth/token/refresh/`   | New access token; the refresh token is rotated and the old one revoked |
+| POST   | `/api/auth/logout/`          | Revoke a refresh token |
+| GET/PATCH/DELETE | `/api/me/`         | Own account: profile, email, preferences; DELETE (with `password`) removes the account |
+| POST/DELETE | `/api/me/avatar/`       | Upload (multipart `avatar`, max 2 MB) or remove the profile picture |
+| POST   | `/api/me/password/`          | Change password; signs out every other session |
+| GET    | `/api/me/dashboard/`         | Watchlist counts, currently watching, favourites, collections, recently viewed |
+| GET/POST | `/api/me/favorites/<anime\|characters>/` | List or add (`slug`) favourites; `DELETE …/<slug>/` removes |
+| GET    | `/api/me/watchlist/?status=&sort=` | Watchlist with per-status counts |
+| GET/PUT/PATCH/DELETE | `/api/me/watchlist/<slug>/` | One entry: `status`, `episodes_watched`, `started_on`, `finished_on`, private `notes` |
+| GET    | `/api/me/library/<anime\|characters>/<slug>/` | Favourite/watchlist/collection state for one page |
+| GET/POST | `/api/me/collections/`     | Own collections; create (`title`, `description`, `is_public`) |
+| GET/PATCH/DELETE | `/api/collections/<id>/` | Public collections are readable by anyone; private ones and all changes are owner-only |
+| POST   | `/api/collections/<id>/items/` | Add `anime` or `character` (slug) with an optional note |
+| PATCH/DELETE | `/api/collections/<id>/items/<item>/` | Edit note, `move` up/down, remove |
+| GET/POST/DELETE | `/api/me/history/`  | Recently viewed (last 30 of each kind); respects the `record_history` preference |
+| GET    | `/api/users/<username>/`     | Public profile (404 if the profile is private) |
 | GET    | `/api/anime/`                | Paginated list. Filters: `q`, `category`, `genre`, `studio`, `format`, `status`, `season`, `year`, `year_min`, `year_max`, `country`. Sort: `popularity`, `score`, `trending`, `newest`, `oldest`, `title`. `page`, `page_size` (max 60). |
 | GET    | `/api/anime/<slug>/`         | Full detail: titles, synopsis, studios, producers, themes, relations, per-provider ratings |
 | GET    | `/api/anime/random/`         | Random title; accepts the same filters as the list |
@@ -88,6 +104,17 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 | GET    | `/api/rankings/`             | Ranking sources, their metrics, titles with data and last sync |
 | GET    | `/api/rankings/anime/`       | `source` (`anilist`, `kitsu`, `mal`), `metric` (`score`, `popularity`, `favourites`, `trending`), `min_votes` (default 1000, score only) + every `/api/anime/` filter |
 | GET    | `/api/rankings/studios/`     | `metric` (`popularity`, `score`, `titles`), `min_titles` (default 3); top 50 with methodology |
+
+## Accounts and privacy
+
+- Passwords are hashed by Django (PBKDF2) and checked against Django's password validators.
+- Access tokens last 30 minutes. Refresh tokens last 7 days, are rotated on every use, and are revoked on logout, password change and account deletion.
+- Login, registration and password changes are rate-limited (`THROTTLE_*` in `.env`).
+- Every `/api/me/` query is filtered by the signed-in user, so one account can never read or change another's data. Private collections and private profiles return 404 to everyone else.
+- Email addresses are only returned to their owner.
+- Uploaded avatars are decoded, cropped to 320×320 and re-encoded as WebP, which strips EXIF/GPS metadata. Non-images are rejected.
+- Users can turn off viewing history, clear it, and delete their account with everything in it.
+- In development Django serves uploads from `backend/media/`. In production, serve `MEDIA_ROOT` from the web server or object storage.
 
 ## Data sources
 
@@ -132,7 +159,7 @@ cd frontend && npm run lint && npm run build
 2. **Anime directory** ✅ 586 titles, 20 collections, all 24 Ghibli features
 3. **Character encyclopedia** ✅ characters, voice actors, sourced relationships, spoiler controls
 4. **External ratings & rankings** ✅ AniList + Kitsu ratings (MyAnimeList ready), global, genre, character and studio rankings
-5. User accounts
+5. **User accounts** ✅ JWT auth, profiles with avatars, preferences, favourites, watchlist, public/private collections, history
 6. Community reviews & awards
 7. Advanced features (comparison, relationship graph, random, search)
 8. Admin dashboard

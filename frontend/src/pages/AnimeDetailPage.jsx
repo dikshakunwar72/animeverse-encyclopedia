@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AnimeShelf from '../components/anime/AnimeShelf'
 import AnimeCast from '../components/characters/AnimeCast'
+import { AnimeLibraryActions } from '../components/library/LibraryActions'
+import { useRecordView } from '../hooks/useRecordView'
 import ExternalRatings from '../components/ratings/ExternalRatings'
 import ScoreDistribution from '../components/ratings/ScoreDistribution'
 import { ErrorState, PhaseNotice } from '../components/ui/States'
@@ -68,6 +70,7 @@ export default function AnimeDetailPage() {
   const { slug } = useParams()
   const { data: a, error, status, loading, reload } = useApi(`/anime/${slug}/`)
   useDocumentTitle(a?.title)
+  useRecordView('anime', a?.slug)
 
   if (status === 404) return <NotFoundPage />
   if (error) return <div className="py-24"><ErrorState message={error} onRetry={reload} /></div>
@@ -113,6 +116,7 @@ export default function AnimeDetailPage() {
                 </Link>
               ))}
             </div>
+            <div className="mt-5"><AnimeLibraryActions key={a.slug} anime={a} /></div>
           </div>
           {anilist?.score != null && (
             <div className="pb-2 sm:ml-auto sm:text-right">

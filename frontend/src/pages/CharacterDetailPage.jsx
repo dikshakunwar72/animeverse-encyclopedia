@@ -1,5 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { CharacterImage } from '../components/characters/CharacterCard'
+import { CharacterLibraryActions } from '../components/library/LibraryActions'
+import { useRecordView } from '../hooks/useRecordView'
 import RichText, { Spoiler, SpoilerToggle } from '../components/characters/RichText'
 import { ErrorState } from '../components/ui/States'
 import { useApi } from '../hooks/useApi'
@@ -68,6 +70,7 @@ export default function CharacterDetailPage() {
   const { slug } = useParams()
   const { data: c, error, status, loading, reload } = useApi(`/characters/${slug}/`)
   useDocumentTitle(c?.name)
+  useRecordView('character', c?.slug)
 
   if (status === 404) return <NotFoundPage />
   if (error) return <div className="py-24"><ErrorState message={error} onRetry={reload} /></div>
@@ -105,6 +108,7 @@ export default function CharacterDetailPage() {
                 {c.alternative_names_spoiler.length > 0 && <>{c.alternative_names.length > 0 && ', '}<Spoiler>{c.alternative_names_spoiler.join(', ')}</Spoiler></>}
               </p>
             )}
+            <div className="mt-4"><CharacterLibraryActions key={c.slug} character={c} /></div>
           </div>
           <div className="pb-2 sm:text-right">
             <p className="font-display text-3xl font-bold text-gradient">♥ {formatNumber(c.favourites)}</p>
