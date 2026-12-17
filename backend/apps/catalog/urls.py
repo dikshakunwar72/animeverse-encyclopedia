@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import rankings, views
 
 urlpatterns = [
     path("home/", views.home, name="home"),
@@ -13,4 +13,7 @@ urlpatterns = [
     path("studios/", views.StudioListView.as_view(), name="studio-list"),
     path("ghibli/", views.ghibli, name="ghibli"),
     path("sync-status/", views.sync_status, name="sync-status"),
+    path("rankings/", rankings.ranking_meta, name="rankings-meta"),
+    path("rankings/anime/", rankings.anime_rankings, name="rankings-anime"),
+    path("rankings/studios/", rankings.studio_rankings, name="rankings-studios"),
 ]

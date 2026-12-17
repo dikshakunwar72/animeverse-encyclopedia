@@ -12,6 +12,7 @@ import GhibliPage from './pages/GhibliPage'
 import HomePage from './pages/HomePage'
 import NotFoundPage from './pages/NotFoundPage'
 import RandomAnimePage from './pages/RandomAnimePage'
+import RankingsPage from './pages/RankingsPage'
 import RandomCharacterPage from './pages/RandomCharacterPage'
 import SearchPage from './pages/SearchPage'
 import TrendingPage from './pages/TrendingPage'
@@ -27,6 +28,7 @@ const router = createBrowserRouter([
       { path: 'anime/:slug', element: <AnimeDetailPage /> },
       { path: 'genres', element: <GenreExplorerPage /> },
       { path: 'trending', element: <TrendingPage /> },
+      { path: 'rankings', element: <RankingsPage /> },
       { path: 'ghibli', element: <GhibliPage /> },
       { path: 'search', element: <SearchPage /> },
       { path: 'random/anime', element: <RandomAnimePage /> },

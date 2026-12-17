@@ -171,7 +171,7 @@ def sync_status(request):
         return log and {"task": log.task, "status": log.status, "finished_at": log.finished_at}
 
     out = {}
-    for provider in (Provider.ANILIST, Provider.MAL):
+    for provider in (Provider.ANILIST, Provider.KITSU, Provider.MAL):
         logs = DataSyncLog.objects.filter(provider=provider)
         out[provider] = {
             "last_run": entry(logs.first()),

@@ -41,12 +41,15 @@ copy .env.example .env          # macOS/Linux: cp .env.example .env  — then se
 python manage.py migrate
 python manage.py import_catalog    # fetches the anime catalog from AniList (~1 minute)
 python manage.py import_characters # characters + voice actors for every title (resumable, ~30 minutes)
+python manage.py sync_ratings      # AniList + Kitsu (+ MyAnimeList) ratings for every title (~5 minutes)
 python manage.py createsuperuser   # optional, for /admin
 python manage.py runserver
 ```
 
 **Database:** set `DATABASE_URL` in `backend/.env` to use PostgreSQL, for example
 `postgres://animeverse:password@localhost:5432/animeverse`. If it is not set, a local SQLite file is used so you can start before installing Postgres.
+
+**Ratings sync:** `sync_ratings --provider anilist|kitsu|jikan|mal|all` (default `all`). For MyAnimeList scores, register a free client at https://myanimelist.net/apiconfig and set `MAL_CLIENT_ID` in `backend/.env`; without it, `all` tries the Jikan mirror instead. A provider that cannot be reached is logged as failed and existing data is kept. Run it on a schedule (e.g. daily) to keep scores current.
 
 ### Frontend
 
@@ -82,6 +85,9 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 | GET    | `/api/anime/<slug>/characters/` | Cast of an anime with voice actors |
 | GET    | `/api/voice-actors/?q=&language=` | Voice actor search |
 | GET    | `/api/voice-actors/<slug>/`  | Voice actor profile and roles |
+| GET    | `/api/rankings/`             | Ranking sources, their metrics, titles with data and last sync |
+| GET    | `/api/rankings/anime/`       | `source` (`anilist`, `kitsu`, `mal`), `metric` (`score`, `popularity`, `favourites`, `trending`), `min_votes` (default 1000, score only) + every `/api/anime/` filter |
+| GET    | `/api/rankings/studios/`     | `metric` (`popularity`, `score`, `titles`), `min_titles` (default 3); top 50 with methodology |
 
 ## Data sources
 
@@ -89,11 +95,16 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 |--------|----------|--------|
 | [AniList](https://anilist.co) GraphQL API | Catalog metadata, images, AniList score, vote distribution, popularity, MyAnimeList IDs | Live (`import_catalog`) |
 | AniList (characters) | Names, images, gender, age, birthday, blood type, description, editor attributes, voice actors, favourites | Live (`import_characters`) |
-| [Jikan](https://jikan.moe) (MyAnimeList) | MyAnimeList score and vote count | Phase 4. Every title already stores its MyAnimeList ID |
+| AniList (ratings) | Score, scored-by count, list count, favourites, trending, distribution | Live (`sync_ratings --provider anilist`) |
+| [Kitsu](https://kitsu.app) JSON:API | Average rating, vote count and distribution, users, favourites, Kitsu rank, matched by MyAnimeList ID | Live (`sync_ratings --provider kitsu`) |
+| [MyAnimeList API v2](https://myanimelist.net/apiconfig/references/api/v2) | Mean score, scored-by count, members, rank | Needs `MAL_CLIENT_ID` (`sync_ratings --provider mal`) |
+| [Jikan](https://jikan.moe) (MyAnimeList mirror) | Same MyAnimeList fields, no key needed | Fallback (`sync_ratings --provider jikan`) |
 
 - **The catalog** (586 titles) is built from the most popular titles in each of the 20 collections, plus every Studio Ghibli feature film, topped up with the overall most popular titles. Re-running `import_catalog` updates titles in place; it never duplicates them.
 - **Collections** are computed from provider data by the rules in `apps/catalog/services/categories.py`. A title can belong to several.
 - **Ratings** are stored per provider (`AnimeExternalRating`) with the exact score, scale, vote count and fetch time. They are never merged. Missing values stay empty and display as “Not available”.
+- **Rankings** use one provider at a time. Score rankings only include titles with at least 1,000 votes by default (adjustable), so a handful of votes cannot top the chart. Studio rankings are calculated by AnimeVerse from AniList data for catalog titles, and say so. There is no “most watched” ranking, because no source publishes reliable watch counts.
+- **Kitsu terms:** Kitsu's API is public and documents no rate limit; the client stays at one request per second and links every title back to Kitsu. Review Kitsu's terms before a public launch.
 - **Spoilers:** AniList tags marked as spoilers are skipped, and `~!spoiler!~` passages are removed from synopses.
 - **Images** are served from AniList's CDN, not copied. Artwork belongs to its respective owners.
 - **AniList terms:** the API is free for non-commercial use, is currently rate-limited to 30 requests/minute (the client throttles itself), and must not be used for bulk data hoarding. Its terms also restrict use by competing list/tracker services. Read them again and contact AniList before any commercial or public launch.
@@ -120,7 +131,7 @@ cd frontend && npm run lint && npm run build
 1. **Project foundation** ✅
 2. **Anime directory** ✅ 586 titles, 20 collections, all 24 Ghibli features
 3. **Character encyclopedia** ✅ characters, voice actors, sourced relationships, spoiler controls
-4. External ratings & rankings
+4. **External ratings & rankings** ✅ AniList + Kitsu ratings (MyAnimeList ready), global, genre, character and studio rankings
 5. User accounts
 6. Community reviews & awards
 7. Advanced features (comparison, relationship graph, random, search)

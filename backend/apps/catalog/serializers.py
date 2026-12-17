@@ -46,7 +46,7 @@ class ExternalRatingSerializer(serializers.ModelSerializer):
         model = AnimeExternalRating
         fields = [
             "provider", "provider_name", "source_url", "score", "score_scale", "votes",
-            "popularity", "favourites", "trending", "distribution", "fetched_at",
+            "popularity", "favourites", "trending", "rank", "popularity_rank", "distribution", "fetched_at",
         ]
 
     def get_provider_name(self, obj):
@@ -150,7 +150,7 @@ class AnimeDetailSerializer(AnimeCardSerializer):
         """One entry per supported provider; providers without data are explicitly unavailable."""
         ratings = {r.provider: r for r in obj.external_ratings.all()}
         out = []
-        for provider in (Provider.MAL, Provider.ANILIST):
+        for provider in (Provider.MAL, Provider.ANILIST, Provider.KITSU):
             r = ratings.get(provider)
             if r:
                 out.append({"available": True, **ExternalRatingSerializer(r).data})

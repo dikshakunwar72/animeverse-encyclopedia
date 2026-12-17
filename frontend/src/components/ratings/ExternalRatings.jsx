@@ -4,6 +4,7 @@ import { formatCompact, formatDate, formatNumber, NA } from '../../lib/format'
 const PROVIDER_STYLE = {
   mal: { accent: 'from-blue-600 to-blue-500', ring: 'ring-blue-500/30', mark: 'MAL' },
   anilist: { accent: 'from-sky-500 to-cyan-400', ring: 'ring-sky-400/30', mark: 'AL' },
+  kitsu: { accent: 'from-orange-500 to-rose-500', ring: 'ring-orange-400/30', mark: 'KT' },
 }
 
 function Stat({ label, value, title }) {
@@ -31,7 +32,9 @@ export function RatingCard({ rating }) {
         <div>
           <h3 className="font-semibold">{rating.provider_name}</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            {rating.score_scale === 100 ? 'Weighted average score, 0–100' : rating.available ? 'Score, 1–10' : 'External rating'}
+            {!rating.available ? 'External rating'
+              : rating.provider === 'anilist' ? 'Weighted average score, 0–100'
+                : rating.provider === 'kitsu' ? 'Average rating, 0–100' : 'Score, 1–10'}
           </p>
         </div>
       </div>
@@ -42,14 +45,22 @@ export function RatingCard({ rating }) {
         <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
           <Stat label="Scored by" value={rating.votes != null ? formatCompact(rating.votes) : NA}
             title={rating.votes != null ? `${formatNumber(rating.votes)} users (sum of AniList's score distribution)` : undefined} />
-          <Stat label="On lists" value={formatCompact(rating.popularity)} title={formatNumber(rating.popularity)} />
+          <Stat label={rating.provider === 'mal' ? 'Members' : 'On lists'} value={formatCompact(rating.popularity)} title={formatNumber(rating.popularity)} />
           <Stat label="Favourites" value={formatCompact(rating.favourites)} title={formatNumber(rating.favourites)} />
+          {(rating.rank || rating.popularity_rank) && (
+            <p className="col-span-3 text-xs text-slate-500 dark:text-slate-400">
+              {rating.rank && <>Ranked <strong>#{formatNumber(rating.rank)}</strong> by score</>}
+              {rating.rank && rating.popularity_rank && ' · '}
+              {rating.popularity_rank && <>#{formatNumber(rating.popularity_rank)} by popularity</>} on {rating.provider_name}
+            </p>
+          )}
         </dl>
       ) : (
         <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
           {rating.provider === 'mal'
-            ? 'MyAnimeList scores sync in Phase 4 through the Jikan API. Nothing is shown until real data is fetched.'
-            : 'This provider has not reported a score.'}
+            ? 'Not synced yet. MyAnimeList data is fetched through Jikan or the official MyAnimeList API; nothing is shown until real data arrives.'
+            : rating.provider === 'kitsu' ? 'Kitsu has no rating for this title, or it is not listed on Kitsu.'
+              : 'This provider has not reported a score.'}
         </p>
       )}
 
@@ -67,7 +78,7 @@ export function RatingCard({ rating }) {
 
 export default function ExternalRatings({ ratings }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {ratings.map((r) => <RatingCard key={r.provider} rating={r} />)}
     </div>
   )

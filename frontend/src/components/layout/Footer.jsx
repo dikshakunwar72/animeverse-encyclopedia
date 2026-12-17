@@ -34,7 +34,8 @@ export default function Footer() {
       <p className="border-t border-violet-200/60 py-6 text-center text-xs text-slate-500 dark:border-white/5">
         © {YEAR} ANIMEVERSE · A fan-made, non-commercial encyclopedia. Anime titles, artwork and characters belong to their respective owners.
         <br />Anime and character data and images from{' '}
-        <a href="https://anilist.co" target="_blank" rel="noopener noreferrer" className="underline hover:text-violet-600">AniList</a>.
+        <a href="https://anilist.co" target="_blank" rel="noopener noreferrer" className="underline hover:text-violet-600">AniList</a>; additional ratings from{' '}
+        <a href="https://kitsu.app" target="_blank" rel="noopener noreferrer" className="underline hover:text-violet-600">Kitsu</a>.
       </p>
     </footer>
   )

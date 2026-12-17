@@ -173,7 +173,11 @@ export default function HomePage() {
 
         <div className="grid gap-4 md:grid-cols-2">
           <PhaseNotice phase={6} title="Latest community reviews">Member reviews, with spoiler tags and helpful votes.</PhaseNotice>
-          <PhaseNotice phase={4} title="Global rankings">MyAnimeList and AniList rankings side by side, each with its source.</PhaseNotice>
+          <Link to="/rankings" className="group rounded-2xl bg-gradient-to-br from-amber-400/20 to-fuchsia-500/10 p-6 ring-1 ring-amber-400/30 transition hover:ring-amber-400">
+            <p className="text-xs font-semibold tracking-widest text-amber-600 uppercase dark:text-amber-300">Global rankings</p>
+            <p className="mt-1 font-semibold">Highest rated, most popular and most favourited, source by source →</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">AniList and Kitsu leaderboards with genre, format, season and year filters, plus character and studio rankings.</p>
+          </Link>
         </div>
 
         <section aria-labelledby="news">

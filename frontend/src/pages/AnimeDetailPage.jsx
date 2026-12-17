@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AnimeShelf from '../components/anime/AnimeShelf'
 import AnimeCast from '../components/characters/AnimeCast'
@@ -8,6 +9,28 @@ import { useApi } from '../hooks/useApi'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import NotFoundPage from './NotFoundPage'
 import { COUNTRIES, formatDate, NA, paragraphs } from '../lib/format'
+
+function Distributions({ ratings }) {
+  const withDist = ratings.filter((r) => r.available && r.distribution?.length)
+  const [provider, setProvider] = useState(withDist[0]?.provider)
+  const current = withDist.find((r) => r.provider === provider) || withDist[0]
+  if (!current) return null
+  return (
+    <div>
+      {withDist.length > 1 && (
+        <div className="mb-2 flex gap-1" role="tablist" aria-label="Score distribution source">
+          {withDist.map((r) => (
+            <button key={r.provider} type="button" role="tab" aria-selected={r.provider === current.provider} onClick={() => setProvider(r.provider)}
+              className={`rounded-full px-3 py-1 text-xs font-semibold ${r.provider === current.provider ? 'bg-violet-600 text-white' : 'bg-violet-100 hover:bg-violet-200 dark:bg-white/5 dark:hover:bg-white/10'}`}>
+              {r.provider_name}
+            </button>
+          ))}
+        </div>
+      )}
+      <ScoreDistribution key={current.provider} distribution={current.distribution} providerName={current.provider_name} />
+    </div>
+  )
+}
 
 function Fact({ label, children }) {
   const empty = children == null || children === '' || (Array.isArray(children) && children.length === 0)
@@ -126,7 +149,7 @@ export default function AnimeDetailPage() {
                 </p>
               </div>
               <ExternalRatings ratings={a.external_ratings} />
-              {anilist && <ScoreDistribution distribution={anilist.distribution} />}
+              <Distributions ratings={a.external_ratings} />
               <PhaseNotice phase={6} title="AnimeVerse community rating">
                 Members will rate titles from 1 to 10 and write reviews. Community scores are kept separate from external ratings.
               </PhaseNotice>

@@ -227,7 +227,8 @@ class AnimeExternalRating(TimeStampedModel):
     popularity = models.PositiveIntegerField(null=True, blank=True, help_text="Users with the title on their list.")
     favourites = models.PositiveIntegerField(null=True, blank=True)
     trending = models.PositiveIntegerField(null=True, blank=True)
-    rank = models.PositiveIntegerField(null=True, blank=True)
+    rank = models.PositiveIntegerField(null=True, blank=True, help_text="Provider's own score rank, if it reports one.")
+    popularity_rank = models.PositiveIntegerField(null=True, blank=True, help_text="Provider's own popularity rank.")
     distribution = models.JSONField(default=list, blank=True, help_text="[{score, amount}] as reported by provider.")
     fetched_at = models.DateTimeField()
 

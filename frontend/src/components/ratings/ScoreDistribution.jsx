@@ -57,7 +57,7 @@ export default function ScoreDistribution({ distribution, providerName = 'AniLis
           })}
         </div>
         <div className="mt-1.5 flex gap-0.5 text-center text-[11px] text-slate-500 dark:text-slate-400" aria-hidden="true">
-          {distribution.map((d) => <span key={d.score} className="flex-1">{d.score}</span>)}
+          {distribution.map((d, i) => <span key={d.score} className="flex-1">{distribution.length <= 10 || i % 2 === 1 ? d.score : ''}</span>)}
         </div>
       </div>
 

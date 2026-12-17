@@ -6,7 +6,7 @@ export const mainNav = [
   { to: '/anime', label: 'Anime' },
   { to: '/genres', label: 'Genres' },
   { to: '/characters', label: 'Characters' },
-  { to: '/trending', label: 'Trending' },
+  { to: '/rankings', label: 'Rankings' },
   { to: '/ghibli', label: 'Ghibli' },
 ]
 
@@ -17,7 +17,7 @@ export const footerNav = [
       { to: '/anime', label: 'Anime Directory' },
       { to: '/genres', label: 'Genre Explorer' },
       { to: '/trending', label: 'Trending' },
-      { to: '/rankings', label: 'Global Rankings', phase: 4 },
+      { to: '/rankings', label: 'Global Rankings' },
       { to: '/awards', label: 'Anime Awards', phase: 6 },
       { to: '/random/anime', label: 'Random Anime' },
     ],
@@ -55,7 +55,7 @@ export const roadmap = [
 ]
 
 // The next phase to be built. Everything before it is done.
-export const CURRENT_PHASE = 4
+export const CURRENT_PHASE = 5
 
 // Every planned route, used to render an honest "in progress" page.
 export const plannedRoutes = [
