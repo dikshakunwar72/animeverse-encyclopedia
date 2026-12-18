@@ -45,7 +45,8 @@ python manage.py sync_ratings      # AniList + Kitsu (+ MyAnimeList) ratings for
 python manage.py seed_industry_awards               # sourced official award records
 python manage.py seed_community_awards --year 2026  # opens a fan-vote edition (see below)
 python manage.py send_notifications  # episode, award and housekeeping notices (schedule it, see below)
-python manage.py createsuperuser   # optional, for /admin
+python manage.py createsuperuser   # administrator account for the staff dashboard (/dashboard) and /admin
+python manage.py grant_role <username> editor|moderator|none  # optional: give a member a staff role
 python manage.py runserver
 ```
 
@@ -130,6 +131,15 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 | POST   | `/api/me/notifications/read/` | `{ids}` or `{all: true}`; `read: false` marks unread |
 | DELETE | `/api/me/notifications/<id>/` | Remove one notification |
 | GET/PATCH | `/api/me/notifications/settings/` | Which kinds of notice you receive |
+| GET/POST | `/api/me/submissions/`     | Your correction suggestions; POST `anime` or `character` (slug), `topic`, `message` (20–2000), `source_url` |
+| GET    | `/api/dashboard/me/`         | Staff only: your role, visible sections and allowed actions |
+| GET    | `/api/dashboard/overview/`   | Member, rating and review statistics, 30-day series, queues, sync health, staff activity |
+| GET/POST | `/api/dashboard/moderation/[<id>/]` | Reported and flagged reviews; POST `action` = `hide` (with `note`), `restore`, `dismiss`, `spoiler` |
+| GET/PATCH | `/api/dashboard/submissions/[<id>/]` | Correction queue; PATCH `status` = `accepted`, `rejected`, `duplicate` + `staff_note` (the member is notified) |
+| GET/PATCH | `/api/dashboard/users/[<id>/]` | Member list with activity counts; PATCH `is_active` (suspend) or `role` (administrators only) |
+| GET    | `/api/dashboard/sync/`, `/sync/logs/` | Provider health, coverage, stale ratings, run history with errors |
+| POST   | `/api/dashboard/sync/refresh/<slug>/` | Refresh one title's AniList rating, status and schedule now |
+| GET/POST/PATCH/DELETE | `/api/dashboard/content/<type>/[<id>/]` | Content manager for anime, genres, collections, studios, characters, cast, voice actors, voice roles, relationships, abilities, trivia, quotes, award editions/categories/nominees, industry awards and staff picks. `schema/` describes the form; `?impact=1` lists what a delete would remove |
 | GET    | `/api/rankings/studios/`     | `metric` (`popularity`, `score`, `titles`), `min_titles` (default 3); top 50 with methodology |
 
 ## Accounts and privacy
@@ -138,7 +148,7 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 - Access tokens last 30 minutes. Refresh tokens last 7 days, are rotated on every use, and are revoked on logout, password change and account deletion.
 - Login, registration and password changes are rate-limited (`THROTTLE_*` in `.env`).
 - Every `/api/me/` query is filtered by the signed-in user, so one account can never read or change another's data. Private collections and private profiles return 404 to everyone else.
-- Email addresses are only returned to their owner.
+- Email addresses are only returned to their owner, and to administrators in the staff dashboard.
 - Uploaded avatars are decoded, cropped to 320×320 and re-encoded as WebP, which strips EXIF/GPS metadata. Non-images are rejected.
 - Users can turn off viewing history, clear it, and delete their account with everything in it.
 - In development Django serves uploads from `backend/media/`. In production, serve `MEDIA_ROOT` from the web server or object storage.
@@ -151,6 +161,23 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 - Reports are private. When `REVIEW_REPORT_FLAG_THRESHOLD` (default 3) different users have open reports on a review, it is hidden until a moderator decides. The author still sees it, with its state. Moderators hide or restore reviews from the Django admin, which resolves the reports.
 - Community awards are labelled as fan votes everywhere. Vote counts stay hidden until voting closes.
 - Official industry awards (Academy Awards, Japan Academy Film Prize) are added only after checking each entry against its source, which is linked on every row. The list is not exhaustive.
+
+## Staff dashboard
+
+`/dashboard` is for staff accounts only (`is_staff`). What each person sees and can do comes from Django's model permissions:
+
+| Role | Can do |
+| ---- | ------ |
+| Administrator (superuser) | Everything, including suspending members, assigning roles and seeing email addresses |
+| Editor | Add, edit and delete catalog content, curated character data, awards and staff picks; handle corrections; view sync health and refresh single titles |
+| Moderator | Hide, restore and spoiler-mark reviews, resolve reports, handle corrections, look up members |
+
+Assign roles with `python manage.py grant_role <username> editor|moderator|none` or from the Members page. Every change made in the dashboard (or the Django admin) is recorded in the admin log and shown as recent activity.
+
+- **Content manager**: one generic editor generated from each model, so validation is the same as everywhere else. Curated entries (abilities, trivia, quotes, relationships, industry awards) cannot be saved without a source. Records imported from AniList are marked, because re-running the import overwrites imported fields. Deleting shows what else would be removed first.
+- **Corrections**: members suggest fixes from anime and character pages ("Suggest a correction"), ideally with a source link. Staff check it, edit the record if needed and record a decision; the member gets a notification.
+- **Staff picks**: chosen anime or characters shown on the homepage as "Staff picks", labelled as the team's choice rather than a ranking, with optional start and end dates.
+- **Sync monitoring**: last run and success per provider, coverage, ratings older than 7 days, failures and the full run history with error messages. Long imports still run as commands on the server.
 
 ## Exploring
 
@@ -205,5 +232,5 @@ cd frontend && npm run lint && npm run build
 5. **User accounts** ✅ JWT auth, profiles with avatars, preferences, favourites, watchlist, public/private collections, history
 6. **Community** ✅ ratings, reviews with spoiler tags, helpful votes, reports with auto-hide, community rankings, fan-vote awards, sourced industry awards
 7. **Advanced features** ✅ character comparison with fan matchups, relationship explorer, smarter random picks, global search, notifications
-8. Admin dashboard
+8. **Admin dashboard** ✅ role-based staff dashboard: statistics, moderation, corrections, content manager, staff picks, members, sync monitoring
 9. Testing & deployment

@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "apps.library",
     "apps.community",
     "apps.notifications",
+    "apps.dashboard",
 ]
 
 MIDDLEWARE = [
@@ -135,6 +136,8 @@ REST_FRAMEWORK = {
         # Applied to review writes and reads on the same views; generous enough for browsing.
         "reviews": os.getenv("THROTTLE_REVIEWS", "120/min"),
         "reports": os.getenv("THROTTLE_REPORTS", "20/hour"),
+        # Correction submissions (reads of your own list share the scope).
+        "submissions": os.getenv("THROTTLE_SUBMISSIONS", "60/hour"),
     },
     # `?format=` is used to filter anime by format (TV, MOVIE...), not to pick a renderer.
     "URL_FORMAT_OVERRIDE": None,

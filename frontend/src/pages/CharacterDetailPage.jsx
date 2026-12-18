@@ -5,6 +5,7 @@ import CompareButton from '../components/compare/CompareButton'
 import { useRecordView } from '../hooks/useRecordView'
 import RichText, { Spoiler, SpoilerToggle } from '../components/characters/RichText'
 import { ErrorState } from '../components/ui/States'
+import SuggestCorrection from '../components/community/SuggestCorrection'
 import { useApi } from '../hooks/useApi'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import { formatDate, formatNumber, NA } from '../lib/format'
@@ -153,6 +154,7 @@ export default function CharacterDetailPage() {
               <p className="mt-3 text-xs text-slate-500">
                 Profile data from <a href={c.site_url} target="_blank" rel="noopener noreferrer" className="underline">AniList</a>. “{NA}” means no source states it.
               </p>
+              <div className="mt-2"><SuggestCorrection kind="character" slug={c.slug} name={c.name} /></div>
             </div>
           </aside>
 

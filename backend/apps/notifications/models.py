@@ -28,11 +28,13 @@ class Notification(models.Model):
         MODERATION = "moderation", "Moderation"
         COLLECTION_REVIEW = "collection_review", "New review in a collection"
         AWARD = "award", "Community awards"
+        SUBMISSION = "submission", "Your corrections"
 
-    # Which setting controls each kind. Moderation notices about your own content are always sent.
+    # Which setting controls each kind. Notices about your own content (moderation, corrections) are always sent.
     SETTING_FOR = {
         Kind.ANIME_UPDATE: "anime_updates", Kind.NEW_EPISODE: "new_episodes", Kind.REVIEW_LIKE: "review_activity",
         Kind.COLLECTION_REVIEW: "collection_reviews", Kind.AWARD: "awards", Kind.MODERATION: None,
+        Kind.SUBMISSION: None,
     }
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="notifications")

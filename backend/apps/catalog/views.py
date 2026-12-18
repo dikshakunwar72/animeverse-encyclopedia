@@ -161,7 +161,30 @@ def home(request):
             "genres": Genre.objects.filter(kind="genre").count(),
         },
         "data_updated_at": last_sync.finished_at if last_sync else None,
+        "staff_picks": staff_picks(base, request),
     })
+
+
+def staff_picks(base, request):
+    """Active homepage picks chosen in the dashboard. Labelled on the site as the team's choice."""
+    from apps.characters.models import Character
+    from apps.characters.serializers import CharacterCardSerializer
+    from apps.dashboard.models import FeaturedItem
+
+    items = list(FeaturedItem.objects.active().order_by("order", "-created_at")[:8])
+    anime = {a.pk: a for a in base.filter(pk__in=[i.anime_id for i in items if i.anime_id])}
+    chars = Character.objects.filter(pk__in=[i.character_id for i in items if i.character_id]).prefetch_related(
+        "appearances__anime")
+    chars = {c.pk: c for c in chars}
+    out = []
+    for item in items:
+        if item.anime_id in anime:
+            out.append({"id": item.pk, "kind": "anime", "headline": item.headline, "blurb": item.blurb,
+                        "anime": cards([anime[item.anime_id]], request)[0]})
+        elif item.character_id in chars:
+            out.append({"id": item.pk, "kind": "character", "headline": item.headline, "blurb": item.blurb,
+                        "character": CharacterCardSerializer(chars[item.character_id], context={"request": request}).data})
+    return out
 
 
 @api_view(["GET"])

@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 
 const ICON = {
-  anime_update: '📺', new_episode: '▶', review_like: '👍', moderation: '🛡', collection_review: '✎', award: '🏆',
+  anime_update: '📺', new_episode: '▶', review_like: '👍', moderation: '🛡', collection_review: '✎', award: '🏆', submission: '✓',
 }
 
 function ago(iso) {

@@ -64,12 +64,16 @@ class Throttle:
 
 # --- AniList ------------------------------------------------------------------
 
-def sync_anilist(log, client=None):
+def sync_anilist(log, client=None, anime_ids=None):
+    """Ratings, popularity, status and airing schedule from AniList. `anime_ids` limits it to some titles."""
     from .anilist import AniListClient
     from .updates import apply_anilist_schedule
 
     client = client or AniListClient()
     mapping = ids_for(Provider.ANILIST)
+    if anime_ids is not None:
+        wanted = set(anime_ids)
+        mapping = {ext: pk for ext, pk in mapping.items() if pk in wanted}
     ids = [int(i) for i in mapping]
     q = (
         "query($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: ANIME) { id averageScore popularity "

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import AnimeCard from '../components/anime/AnimeCard'
 import AnimeShelf from '../components/anime/AnimeShelf'
 import CharacterCard, { CharacterImage } from '../components/characters/CharacterCard'
 import NightSky from '../components/ui/NightSky'
@@ -31,6 +32,29 @@ function AnimeOfTheDay({ anime }) {
         </div>
       </div>
     </Link>
+  )
+}
+
+/** Editorial picks chosen in the staff dashboard; labelled as opinion, never as a ranking. */
+function StaffPicks({ picks }) {
+  if (!picks?.length) return null
+  return (
+    <section aria-labelledby="picks-h">
+      <SectionHeading id="picks-h" title="Staff picks" subtitle="Chosen by the AnimeVerse team. An editorial choice, not a ranking." />
+      <ul className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-4">
+        {picks.map((p) => (
+          <li key={p.id} className="space-y-2">
+            {p.kind === 'anime' ? <AnimeCard anime={p.anime} /> : <CharacterCard character={p.character} />}
+            {(p.headline || p.blurb) && (
+              <div className="text-sm">
+                {p.headline && <p className="font-semibold">{p.headline}</p>}
+                {p.blurb && <p className="text-slate-600 dark:text-slate-400">{p.blurb}</p>}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }
 
@@ -90,6 +114,7 @@ export default function HomePage() {
         {home.error ? <ErrorState message={home.error} onRetry={home.reload} /> : (
           <>
             <AnimeOfTheDay anime={d?.anime_of_the_day} />
+            <StaffPicks picks={d?.staff_picks} />
             <AnimeShelf title="Trending now" subtitle="By AniList activity at our last sync." items={d?.trending} loading={home.loading} to="/trending" ranked />
             <AnimeShelf title="Most popular" subtitle="Most AniList users with the title on their list." items={d?.popular} loading={home.loading} to="/anime" ranked />
             <AnimeShelf title="Highest rated" subtitle="By AniList weighted average score." items={d?.top_rated} loading={home.loading} to="/anime?sort=score" ranked />

@@ -36,6 +36,16 @@ const ReviewsPage = lazy(() => import('./pages/ReviewsPage'))
 const ComparePage = lazy(() => import('./pages/ComparePage'))
 const RelationshipsPage = lazy(() => import('./pages/RelationshipsPage'))
 const NotificationsPage = lazy(() => import('./pages/account/NotificationsPage'))
+// Staff dashboard: a separate chunk that members never download.
+const DashboardLayout = lazy(() => import('./pages/dashboard/DashboardLayout'))
+const OverviewPage = lazy(() => import('./pages/dashboard/OverviewPage'))
+const ModerationPage = lazy(() => import('./pages/dashboard/ModerationPage'))
+const SubmissionsPage = lazy(() => import('./pages/dashboard/SubmissionsPage'))
+const UsersPage = lazy(() => import('./pages/dashboard/UsersPage'))
+const SyncPage = lazy(() => import('./pages/dashboard/SyncPage'))
+const ContentIndexPage = lazy(() => import('./pages/dashboard/ContentPages').then((m) => ({ default: m.ContentIndexPage })))
+const ContentListPage = lazy(() => import('./pages/dashboard/ContentPages').then((m) => ({ default: m.ContentListPage })))
+const ContentEditPage = lazy(() => import('./pages/dashboard/ContentPages').then((m) => ({ default: m.ContentEditPage })))
 
 const page = (el) => <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-16"><div className="skeleton h-64 rounded-3xl" /></div>}>{el}</Suspense>
 
@@ -74,6 +84,20 @@ const router = createBrowserRouter([
       { path: 'settings', element: page(<RequireAuth><SettingsPage /></RequireAuth>) },
       { path: 'collections/:id', element: page(<CollectionPage />) },
       { path: 'u/:username', element: page(<ProfilePage />) },
+      {
+        path: 'dashboard',
+        element: page(<RequireAuth><DashboardLayout /></RequireAuth>),
+        children: [
+          { index: true, element: page(<OverviewPage />) },
+          { path: 'moderation', element: page(<ModerationPage />) },
+          { path: 'submissions', element: page(<SubmissionsPage />) },
+          { path: 'users', element: page(<UsersPage />) },
+          { path: 'sync', element: page(<SyncPage />) },
+          { path: 'content', element: page(<ContentIndexPage />) },
+          { path: 'content/:key', element: page(<ContentListPage />) },
+          { path: 'content/:key/:id', element: page(<ContentEditPage />) },
+        ],
+      },
       // Routes for features in later phases render an honest status page.
       ...plannedRoutes.map((r) => ({
         path: r.to.slice(1),

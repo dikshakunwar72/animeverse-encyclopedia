@@ -9,6 +9,7 @@ import ScoreDistribution from '../components/ratings/ScoreDistribution'
 import AwardsBox from '../components/community/AwardsBox'
 import CommunitySection from '../components/community/CommunitySection'
 import { ErrorState } from '../components/ui/States'
+import SuggestCorrection from '../components/community/SuggestCorrection'
 import { useApi } from '../hooks/useApi'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import NotFoundPage from './NotFoundPage'
@@ -243,6 +244,7 @@ export default function AnimeDetailPage() {
                 ))}
               </ul>
               <p className="mt-3 text-xs text-slate-500">Metadata and images: AniList.</p>
+              <div className="mt-2"><SuggestCorrection kind="anime" slug={a.slug} name={a.title} /></div>
             </div>
           </aside>
         </div>

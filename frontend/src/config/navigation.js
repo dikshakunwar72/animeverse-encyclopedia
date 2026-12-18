@@ -78,7 +78,7 @@ export const ACCOUNT_LINKS = [
 ]
 
 // The next phase to be built. Everything before it is done.
-export const CURRENT_PHASE = 8
+export const CURRENT_PHASE = 9
 
 // Every planned route, used to render an honest "in progress" page.
 export const plannedRoutes = [

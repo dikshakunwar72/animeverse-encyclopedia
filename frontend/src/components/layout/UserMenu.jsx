@@ -42,7 +42,7 @@ export default function UserMenu() {
           <p className="px-3 pt-1 pb-2 text-xs text-slate-500">Signed in as <span className="font-semibold">@{user.username}</span></p>
           {ACCOUNT_LINKS.map(([to, label]) => <Link key={to} to={to} className={item} onClick={() => setOpen(false)}>{label}</Link>)}
           <Link to={`/u/${user.username}`} className={item} onClick={() => setOpen(false)}>Public profile</Link>
-          {user.is_staff && <a href="/admin/" className={item}>Admin</a>}
+          {user.is_staff && <Link to="/dashboard" className={item} onClick={() => setOpen(false)}>Staff dashboard</Link>}
           <div className="my-1 border-t border-violet-100 dark:border-white/10" />
           <button type="button" onClick={signOut} className={`${item} w-full text-left text-rose-600`}>Log out</button>
         </div>
