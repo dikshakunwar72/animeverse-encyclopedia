@@ -23,7 +23,7 @@ from rest_framework.response import Response
 
 from apps.accounts.views import revoke_all_refresh_tokens
 from apps.catalog.models import (Anime, AnimeExternalRating, AnimeExternalSource, DataSyncLog, Provider)
-from apps.catalog.services.anilist import AniListError
+from apps.catalog.services.anilist import AniListClient, AniListError
 from apps.catalog.services.providers import ProviderUnavailable, sync_anilist
 from apps.characters.models import (Character, CharacterAbility, CharacterFact, CharacterQuote, CharacterRelationship,
                                     VoiceActor)
@@ -450,7 +450,8 @@ def refresh_title(request, slug):
         raise ValidationError({"detail": "This title has no AniList ID, so there is nothing to refresh."})
     log = DataSyncLog.objects.create(provider=Provider.ANILIST, task=f"refresh:{anime.slug}"[:60])
     try:
-        sync_anilist(log, anime_ids=[anime.pk])
+        # A person is waiting on this: one quick retry instead of the import's patient backoff.
+        sync_anilist(log, client=AniListClient(max_retries=2, timeout=15), anime_ids=[anime.pk])
         log.status = DataSyncLog.Status.PARTIAL if log.errors else DataSyncLog.Status.SUCCESS
     except (ProviderUnavailable, AniListError, OSError) as exc:
         log.status = DataSyncLog.Status.FAILED

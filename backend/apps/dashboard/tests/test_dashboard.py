@@ -276,7 +276,7 @@ class DashboardTests(TestCase):
         self.assertEqual((kitsu["failed_30d"], kitsu["last_run"]["error_count"]), (1, 1))
         self.assertEqual(c.get("/api/dashboard/sync/logs/", {"status": "failed"}).json()["count"], 1)
 
-        def fake_sync(log, anime_ids=None):
+        def fake_sync(log, client=None, anime_ids=None):
             self.assertEqual(anime_ids, [self.anime.pk])
             log.items_updated = 1
 

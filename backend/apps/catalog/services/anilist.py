@@ -34,9 +34,10 @@ class AniListError(Exception):
 
 
 class AniListClient:
-    def __init__(self, min_interval=2.1, max_retries=4, session=None):
+    def __init__(self, min_interval=2.1, max_retries=4, session=None, timeout=40):
         self.min_interval = min_interval  # seconds between requests (30/min => 2s)
         self.max_retries = max_retries
+        self.timeout = timeout
         self.session = session or requests.Session()
         self.session.headers.update({"Content-Type": "application/json", "Accept": "application/json"})
         self._last = 0.0
@@ -44,28 +45,37 @@ class AniListClient:
 
     def query(self, query, variables=None):
         for attempt in range(1, self.max_retries + 1):
+            last = attempt == self.max_retries  # no point waiting when no retry follows
             wait = self.min_interval - (time.monotonic() - self._last)
             if wait > 0:
                 time.sleep(wait)
             self._last = time.monotonic()
             self.requests_made += 1
             try:
-                resp = self.session.post(ENDPOINT, json={"query": query, "variables": variables or {}}, timeout=40)
+                resp = self.session.post(ENDPOINT, json={"query": query, "variables": variables or {}},
+                                         timeout=self.timeout)
             except requests.RequestException as exc:
                 logger.warning("AniList network error (attempt %s): %s", attempt, exc)
-                time.sleep(5 * attempt)
+                if not last:
+                    time.sleep(5 * attempt)
                 continue
 
             if resp.status_code == 429:
                 retry_after = int(resp.headers.get("Retry-After", 60))
+                if last:
+                    raise AniListError(f"AniList rate limit reached; try again in {retry_after} seconds")
                 logger.warning("AniList rate limit hit; sleeping %ss", retry_after)
                 time.sleep(retry_after + 1)
                 continue
             if resp.status_code >= 500:
-                time.sleep(5 * attempt)
+                if not last:
+                    time.sleep(5 * attempt)
                 continue
 
-            data = resp.json()
+            try:
+                data = resp.json()
+            except ValueError as exc:
+                raise AniListError(f"AniList returned an unreadable response (HTTP {resp.status_code})") from exc
             if data.get("errors"):
                 raise AniListError(data["errors"][0].get("message", "Unknown AniList error"))
             return data["data"]
