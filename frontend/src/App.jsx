@@ -33,6 +33,9 @@ const WatchlistPage = lazy(() => import('./pages/account/WatchlistPage'))
 const RatingsPage = lazy(() => import('./pages/account/RatingsPage'))
 const AwardsPage = lazy(() => import('./pages/AwardsPage'))
 const ReviewsPage = lazy(() => import('./pages/ReviewsPage'))
+const ComparePage = lazy(() => import('./pages/ComparePage'))
+const RelationshipsPage = lazy(() => import('./pages/RelationshipsPage'))
+const NotificationsPage = lazy(() => import('./pages/account/NotificationsPage'))
 
 const page = (el) => <Suspense fallback={<div className="mx-auto max-w-6xl px-4 py-16"><div className="skeleton h-64 rounded-3xl" /></div>}>{el}</Suspense>
 
@@ -58,6 +61,8 @@ const router = createBrowserRouter([
       { path: 'awards', element: page(<AwardsPage />) },
       { path: 'awards/:slug', element: page(<AwardsPage />) },
       { path: 'reviews', element: page(<ReviewsPage />) },
+      { path: 'compare', element: page(<ComparePage />) },
+      { path: 'relationships', element: page(<RelationshipsPage />) },
       { path: 'login', element: page(<LoginPage />) },
       { path: 'register', element: page(<RegisterPage />) },
       { path: 'me', element: page(<RequireAuth><DashboardPage /></RequireAuth>) },
@@ -65,6 +70,7 @@ const router = createBrowserRouter([
       { path: 'me/favorites', element: page(<RequireAuth><FavoritesPage /></RequireAuth>) },
       { path: 'me/collections', element: page(<RequireAuth><CollectionsPage /></RequireAuth>) },
       { path: 'me/ratings', element: page(<RequireAuth><RatingsPage /></RequireAuth>) },
+      { path: 'me/notifications', element: page(<RequireAuth><NotificationsPage /></RequireAuth>) },
       { path: 'settings', element: page(<RequireAuth><SettingsPage /></RequireAuth>) },
       { path: 'collections/:id', element: page(<CollectionPage />) },
       { path: 'u/:username', element: page(<ProfilePage />) },

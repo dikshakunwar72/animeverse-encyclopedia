@@ -142,6 +142,11 @@ class Anime(TimeStampedModel):
     popularity = models.PositiveIntegerField(default=0, db_index=True)
     is_featured = models.BooleanField(default=False)
 
+    # AniList airing schedule (only for titles currently airing or announced).
+    next_episode = models.PositiveSmallIntegerField(null=True, blank=True)
+    next_episode_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    schedule_checked_at = models.DateTimeField(null=True, blank=True)
+
     class Meta:
         ordering = ["-popularity"]
         verbose_name_plural = "anime"
@@ -259,3 +264,28 @@ class DataSyncLog(models.Model):
 
     def __str__(self):
         return f"{self.provider}:{self.task} @ {self.started_at:%Y-%m-%d %H:%M} ({self.status})"
+
+
+class AnimeUpdate(models.Model):
+    """A change in a title's release state, detected from AniList data. Drives notifications."""
+
+    class Kind(models.TextChoices):
+        STARTED = "started", "Started airing"
+        FINISHED = "finished", "Finished airing"
+        HIATUS = "hiatus", "On hiatus"
+        CANCELLED = "cancelled", "Cancelled"
+        EPISODE = "episode", "New episode"
+
+    anime = models.ForeignKey(Anime, on_delete=models.CASCADE, related_name="updates")
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    episode = models.PositiveSmallIntegerField(null=True, blank=True)
+    occurred_at = models.DateTimeField()
+    key = models.CharField(max_length=80, unique=True, help_text="De-duplication key.")
+    source = models.CharField(max_length=60, default="AniList")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-occurred_at"]
+
+    def __str__(self):
+        return f"{self.anime}: {self.get_kind_display()}{f' {self.episode}' if self.episode else ''}"

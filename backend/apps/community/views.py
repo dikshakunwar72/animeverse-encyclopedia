@@ -25,6 +25,8 @@ from rest_framework.throttling import ScopedRateThrottle
 from apps.accounts.views import scoped
 from apps.catalog.models import Anime
 from apps.core.pagination import StandardPagination
+from apps.notifications.models import Notification
+from apps.notifications.services import notify
 
 from .models import AnimeRating, AwardNomination, IndustryAward, Review, ReviewLike, ReviewReport
 from .serializers import RatingSerializer, ReportSerializer, ReviewSerializer, ReviewWriteSerializer, anime_mini
@@ -202,6 +204,10 @@ def anime_reviews(request, slug):
     except IntegrityError:
         return Response({"detail": "You have already reviewed this anime. Edit your existing review instead."},
                         status=status.HTTP_409_CONFLICT)
+    notify(User.objects.filter(collections__is_public=True, collections__items__anime=anime),
+           Notification.Kind.COLLECTION_REVIEW, f"collection-review:{review.pk}",
+           f"New review of {anime.title}", f"“{review.title}” · {anime.title} is in one of your public collections.",
+           f"/anime/{anime.slug}#reviews", anime.cover_image, exclude=request.user)
     review = review_queryset(request).get(pk=review.pk)
     return Response(ReviewSerializer(review, context={"request": request}).data, status=status.HTTP_201_CREATED)
 
@@ -261,12 +267,17 @@ def review_detail(request, pk):
 @api_view(["POST", "DELETE"])
 @permission_classes([IsAuthenticated])
 def review_like(request, pk):
-    review = get_object_or_404(Review, pk=pk, status=Review.Status.VISIBLE)
+    review = get_object_or_404(Review.objects.select_related("anime"), pk=pk, status=Review.Status.VISIBLE)
     if review.user_id == request.user.pk:
         return Response({"detail": "You cannot mark your own review as helpful."}, status=status.HTTP_400_BAD_REQUEST)
     with transaction.atomic():
         if request.method == "POST":
-            ReviewLike.objects.get_or_create(user=request.user, review=review)
+            _, created = ReviewLike.objects.get_or_create(user=request.user, review=review)
+            if created:
+                notify([review.user_id], Notification.Kind.REVIEW_LIKE, f"like:{review.pk}:{request.user.pk}",
+                       f"{request.user.profile.name} found your review helpful",
+                       f"“{review.title}” on {review.anime.title}", f"/anime/{review.anime.slug}#reviews",
+                       review.anime.cover_image)
         else:
             ReviewLike.objects.filter(user=request.user, review=review).delete()
         count = ReviewLike.objects.filter(review=review).count()
@@ -279,7 +290,7 @@ def review_like(request, pk):
 @permission_classes([IsAuthenticated])
 @throttle_classes([ScopedRateThrottle])
 def review_report(request, pk):
-    review = get_object_or_404(Review, pk=pk, status=Review.Status.VISIBLE)
+    review = get_object_or_404(Review.objects.select_related("anime"), pk=pk, status=Review.Status.VISIBLE)
     if review.user_id == request.user.pk:
         return Response({"detail": "You cannot report your own review."}, status=status.HTTP_400_BAD_REQUEST)
     ser = ReportSerializer(data=request.data)
@@ -292,7 +303,11 @@ def review_report(request, pk):
                         status=status.HTTP_409_CONFLICT)
     open_reports = review.reports.filter(status=ReviewReport.Status.OPEN).values("reporter").distinct().count()
     if open_reports >= flag_threshold():
-        Review.objects.filter(pk=review.pk, status=Review.Status.VISIBLE).update(status=Review.Status.FLAGGED)
+        if Review.objects.filter(pk=review.pk, status=Review.Status.VISIBLE).update(status=Review.Status.FLAGGED):
+            notify([review.user_id], Notification.Kind.MODERATION, f"flagged:{review.pk}:{timezone.now():%Y%m%d%H%M}",
+                   "One of your reviews is waiting for a moderator",
+                   f"Several members reported “{review.title}”. It is hidden until a moderator checks it.",
+                   f"/anime/{review.anime.slug}#reviews")
     return Response({"reported": True}, status=status.HTTP_201_CREATED)
 
 

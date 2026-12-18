@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import awards, views
+from . import awards, matchups, views
 
 urlpatterns = [
     path("anime/<slug:slug>/community/", views.anime_community, name="anime-community"),
@@ -13,6 +13,7 @@ urlpatterns = [
     path("me/ratings/<slug:slug>/", views.my_rating, name="my-rating"),
     path("me/reviews/", views.my_reviews, name="my-reviews"),
     path("users/<str:username>/reviews/", views.user_reviews, name="user-reviews"),
+    path("compare/matchup/<slug:a>/<slug:b>/", matchups.matchup, name="matchup"),
     path("awards/", awards.award_overview, name="awards"),
     path("awards/industry/", awards.industry_awards, name="awards-industry"),
     path("awards/<slug:slug>/", awards.edition_detail, name="award-edition"),

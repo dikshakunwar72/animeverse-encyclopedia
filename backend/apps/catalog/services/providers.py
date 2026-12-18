@@ -66,13 +66,15 @@ class Throttle:
 
 def sync_anilist(log, client=None):
     from .anilist import AniListClient
+    from .updates import apply_anilist_schedule
 
     client = client or AniListClient()
     mapping = ids_for(Provider.ANILIST)
     ids = [int(i) for i in mapping]
     q = (
         "query($ids: [Int]) { Page(perPage: 50) { media(id_in: $ids, type: ANIME) { id averageScore popularity "
-        "favourites trending stats { scoreDistribution { score amount } } } } }"
+        "favourites trending status episodes nextAiringEpisode { episode airingAt } "
+        "stats { scoreDistribution { score amount } } } } }"
     )
     for start in range(0, len(ids), 50):
         data = client.query(q, {"ids": ids[start:start + 50]})
@@ -86,6 +88,8 @@ def sync_anilist(log, client=None):
                 favourites=m.get("favourites"), trending=m.get("trending"), distribution=dist,
             )
             Anime.objects.filter(pk=anime_id).update(popularity=m.get("popularity") or 0)
+            anime = Anime.objects.only("pk", "status", "episodes", "next_episode", "next_episode_at").get(pk=anime_id)
+            apply_anilist_schedule(anime, m.get("status"), m.get("episodes"), m.get("nextAiringEpisode"), now=now)
             log.items_created += created
             log.items_updated += not created
     log.requests_made += client.requests_made

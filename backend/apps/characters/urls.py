@@ -1,9 +1,12 @@
 from django.urls import path
 
-from . import views
+from . import explore, views
 
 urlpatterns = [
     path("characters/", views.CharacterListView.as_view(), name="character-list"),
+    path("compare/characters/", explore.compare_characters, name="compare-characters"),
+    path("relationships/", explore.relationship_index, name="relationship-index"),
+    path("relationships/graph/", explore.relationship_graph, name="relationship-graph"),
     path("characters/random/", views.random_character, name="character-random"),
     path("characters/facets/", views.character_facets, name="character-facets"),
     path("characters/spotlight/", views.character_spotlight, name="character-spotlight"),

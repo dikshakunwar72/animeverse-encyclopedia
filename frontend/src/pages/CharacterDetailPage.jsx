@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router-dom'
 import { CharacterImage } from '../components/characters/CharacterCard'
 import { CharacterLibraryActions } from '../components/library/LibraryActions'
+import CompareButton from '../components/compare/CompareButton'
 import { useRecordView } from '../hooks/useRecordView'
 import RichText, { Spoiler, SpoilerToggle } from '../components/characters/RichText'
 import { ErrorState } from '../components/ui/States'
@@ -108,7 +109,11 @@ export default function CharacterDetailPage() {
                 {c.alternative_names_spoiler.length > 0 && <>{c.alternative_names.length > 0 && ', '}<Spoiler>{c.alternative_names_spoiler.join(', ')}</Spoiler></>}
               </p>
             )}
-            <div className="mt-4"><CharacterLibraryActions key={c.slug} character={c} /></div>
+            <div className="mt-4 flex flex-wrap items-start gap-2">
+              <CharacterLibraryActions key={c.slug} character={c} />
+              <CompareButton character={c} />
+              {c.relationships.length > 0 && <Link to={`/relationships?character=${c.slug}`} className="btn-ghost !py-2 text-sm">Relationship map</Link>}
+            </div>
           </div>
           <div className="pb-2 sm:text-right">
             <p className="font-display text-3xl font-bold text-gradient">♥ {formatNumber(c.favourites)}</p>

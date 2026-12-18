@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom'
 import Footer from './Footer'
 import Navbar from './Navbar'
 import Toaster from '../ui/Toaster'
+import CompareTray from '../compare/CompareTray'
 
 export default function Layout() {
   const { pathname } = useLocation()
@@ -20,6 +21,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <CompareTray />
       <Toaster />
     </div>
   )

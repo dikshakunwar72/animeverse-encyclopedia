@@ -1,6 +1,8 @@
-import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
-import { ACCOUNT_LINKS, mainNav } from '../../config/navigation'
+import { useEffect, useState } from 'react'
+import { NavLink } from 'react-router-dom'
+import NotificationBell from '../notifications/NotificationBell'
+import SearchPalette from '../search/SearchPalette'
+import { ACCOUNT_LINKS, exploreNav, mainNav } from '../../config/navigation'
 import Logo from './Logo'
 import ThemeToggle from './ThemeToggle'
 import UserMenu from './UserMenu'
@@ -16,7 +18,20 @@ const linkClass = ({ isActive }) =>
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const [searching, setSearching] = useState(false)
   const user = useAuth((s) => s.user)
+
+  useEffect(() => {
+    const onKey = (e) => {
+      const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable
+      if ((e.key === 'k' && (e.ctrlKey || e.metaKey)) || (e.key === '/' && !typing)) {
+        e.preventDefault()
+        setSearching(true)
+      }
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [])
 
   return (
     <header className="sticky top-0 z-40 border-b border-violet-200/60 bg-cream-50/80 backdrop-blur-xl dark:border-white/5 dark:bg-midnight-950/75">
@@ -34,12 +49,13 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <Link to="/search" aria-label="Search" title="Search"
+          <button type="button" onClick={() => setSearching(true)} aria-label="Search" title="Search (Ctrl K)"
             className="grid h-10 w-10 place-items-center rounded-full border border-violet-200 text-violet-700 transition hover:bg-violet-100 dark:border-white/10 dark:text-violet-200 dark:hover:bg-white/5">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
               <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
             </svg>
-          </Link>
+          </button>
+          <NotificationBell />
           <ThemeToggle />
           <UserMenu />
           <button
@@ -56,9 +72,10 @@ export default function Navbar() {
         </div>
       </nav>
 
+      <SearchPalette open={searching} onClose={() => setSearching(false)} />
       {open && (
         <ul className="space-y-1 border-t border-violet-200/60 px-4 py-3 md:hidden dark:border-white/5">
-          {[...mainNav, ...(user ? ACCOUNT_LINKS.map(([to, label]) => ({ to, label })) : [{ to: '/login', label: 'Log in' }, { to: '/register', label: 'Create account' }])].map((item) => (
+          {[...mainNav, ...exploreNav, ...(user ? ACCOUNT_LINKS.map(([to, label]) => ({ to, label })) : [{ to: '/login', label: 'Log in' }, { to: '/register', label: 'Create account' }])].map((item) => (
             <li key={item.to}>
               <NavLink to={item.to} end className={(s) => `block ${linkClass(s)}`} onClick={() => setOpen(false)}>{item.label}</NavLink>
             </li>

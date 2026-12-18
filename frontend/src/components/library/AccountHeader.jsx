@@ -8,6 +8,7 @@ const LINKS = [
   ['/me/favorites', 'Favourites'],
   ['/me/collections', 'Collections'],
   ['/me/ratings', 'Ratings & reviews'],
+  ['/me/notifications', 'Notifications'],
   ['/settings', 'Settings'],
 ]
 

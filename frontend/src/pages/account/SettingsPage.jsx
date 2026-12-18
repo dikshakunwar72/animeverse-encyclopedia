@@ -4,6 +4,8 @@ import Avatar from '../../components/auth/Avatar'
 import Field, { FormError } from '../../components/auth/Field'
 import AccountHeader from '../../components/library/AccountHeader'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
+import { ErrorState } from '../../components/ui/States'
+import { useApi } from '../../hooks/useApi'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import api from '../../lib/api'
 import { applyPreferences, updateUser } from '../../lib/auth'
@@ -109,6 +111,50 @@ const TOGGLES = [
   ['record_history', 'Remember recently viewed pages', 'Keeps your last 30 anime and characters on the dashboard. Turning this off stops recording; clear existing history from the dashboard.'],
 ]
 
+function Switch({ label, help, checked, onChange }) {
+  return (
+    <label className="flex cursor-pointer items-start justify-between gap-6 py-4 first:pt-0">
+      <span><span className="font-semibold">{label}</span><span className="mt-0.5 block text-sm text-slate-500">{help}</span></span>
+      <input type="checkbox" role="switch" checked={checked} onChange={(e) => onChange(e.target.checked)} className="peer sr-only" />
+      <span aria-hidden="true" className="relative mt-1 h-6 w-11 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-violet-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-violet-500 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5 dark:bg-white/15" />
+    </label>
+  )
+}
+
+const NOTIFICATION_TOGGLES = [
+  ['anime_updates', 'Anime updates', 'When anime on your watchlist or favourites start airing, finish, pause or are cancelled (from AniList).'],
+  ['new_episodes', 'New episodes', 'When an episode of something you are watching or have favourited airs, following AniList’s schedule.'],
+  ['review_activity', 'Review activity', 'When members find your reviews helpful. Moderation notices are always sent.'],
+  ['collection_reviews', 'Reviews in your public collections', 'When someone reviews an anime that is in one of your public collections.'],
+  ['awards', 'Community awards', 'When award voting opens and when results are published.'],
+]
+
+function NotificationPrefs() {
+  const { data, error, reload } = useApi('/me/notifications/settings/')
+  const [local, setLocal] = useState({})
+  if (error) return <ErrorState message={error} onRetry={reload} />
+  if (!data) return <div className="skeleton h-40 rounded-2xl" />
+  const prefs = { ...data, ...local }
+  const save = async (key, value) => {
+    setLocal((l) => ({ ...l, [key]: value }))
+    try {
+      const { data: d } = await api.patch('/me/notifications/settings/', { [key]: value })
+      setLocal(d)
+      toast.success('Notification setting saved')
+    } catch (err) {
+      setLocal((l) => ({ ...l, [key]: !value }))
+      toast.error(errorMessage(err))
+    }
+  }
+  return (
+    <div className="divide-y divide-violet-100 dark:divide-white/5">
+      {NOTIFICATION_TOGGLES.map(([key, label, help]) => (
+        <Switch key={key} label={label} help={help} checked={prefs[key]} onChange={(v) => save(key, v)} />
+      ))}
+    </div>
+  )
+}
+
 function Preferences({ user }) {
   const prefs = user.preferences
   const save = async (patch) => {
@@ -125,12 +171,7 @@ function Preferences({ user }) {
   return (
     <div className="divide-y divide-violet-100 dark:divide-white/5">
       {TOGGLES.map(([key, label, help]) => (
-        <label key={key} className="flex cursor-pointer items-start justify-between gap-6 py-4 first:pt-0">
-          <span><span className="font-semibold">{label}</span><span className="mt-0.5 block text-sm text-slate-500">{help}</span></span>
-          <input type="checkbox" role="switch" checked={prefs[key]} onChange={(e) => save({ [key]: e.target.checked })}
-            className="peer sr-only" />
-          <span aria-hidden="true" className="relative mt-1 h-6 w-11 shrink-0 rounded-full bg-slate-300 transition peer-checked:bg-violet-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-violet-500 after:absolute after:top-0.5 after:left-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition peer-checked:after:translate-x-5 dark:bg-white/15" />
-        </label>
+        <Switch key={key} label={label} help={help} checked={prefs[key]} onChange={(v) => save({ [key]: v })} />
       ))}
       <div className="flex flex-wrap items-center justify-between gap-4 py-4">
         <label htmlFor="pref-theme" className="font-semibold">Theme</label>
@@ -230,6 +271,9 @@ export default function SettingsPage() {
         </Section>
         <Section id="preferences" title="Preferences" description="Saved to your account and applied on every device you sign in on.">
           <Preferences user={user} />
+        </Section>
+        <Section id="notifications" title="Notifications" description="Shown under the bell in the header. AnimeVerse does not send email.">
+          <NotificationPrefs />
         </Section>
         <Section id="password" title="Password" description="Changing it signs you out everywhere else.">
           <PasswordForm />

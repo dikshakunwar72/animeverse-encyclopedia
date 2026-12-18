@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ScorePill } from '../components/anime/AnimeCard'
 import { useApi } from '../hooks/useApi'
+import { useAuth } from '../store/authStore'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import api from '../lib/api'
 import { FORMATS } from '../lib/format'
@@ -9,7 +10,8 @@ import { FORMATS } from '../lib/format'
 export default function RandomAnimePage() {
   useDocumentTitle('Random Anime')
   const genres = useApi('/genres/')
-  const [filters, setFilters] = useState({ genre: '', format: '', year_min: '', year_max: '' })
+  const signedIn = useAuth((st) => Boolean(st.user))
+  const [filters, setFilters] = useState({ genre: '', format: '', year_min: '', year_max: '', exclude: '' })
   const [state, setState] = useState({ phase: 'idle' })
 
   const roll = async () => {
@@ -22,7 +24,7 @@ export default function RandomAnimePage() {
       await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started))))
       setState({ phase: 'revealed', anime: data })
     } catch (err) {
-      setState({ phase: 'error', message: err.response?.status === 404 ? 'No anime match those filters. Try loosening them.' : 'Could not reach the API.' })
+      setState({ phase: 'error', message: err.response?.status === 404 ? (err.response.data?.detail || 'No anime match those filters.') + ' Try loosening them.' : 'Could not reach the API.' })
     }
   }
 
@@ -57,7 +59,17 @@ export default function RandomAnimePage() {
       <button type="button" onClick={roll} disabled={state.phase === 'rolling'} className="btn-primary mt-6 px-8 py-3 text-lg">
         {state.phase === 'rolling' ? 'Summoning…' : state.phase === 'revealed' ? '✦ Roll again' : '✦ Reveal an anime'}
       </button>
-      <p className="mt-2 text-xs text-slate-500">Excluding titles you have completed arrives with user accounts in Phase 5.</p>
+      <div className="mt-3 text-sm">
+        {signedIn ? (
+          <label className="inline-flex items-center gap-2">Skip
+            <select className="rounded-xl border border-violet-200 bg-white px-3 py-1.5 dark:border-white/10 dark:bg-midnight-800" value={filters.exclude} onChange={set('exclude')}>
+              <option value="">nothing</option>
+              <option value="completed">anime I have completed</option>
+              <option value="listed">anything already on my watchlist</option>
+            </select>
+          </label>
+        ) : <p className="text-xs text-slate-500"><Link to="/login?next=/random/anime" className="underline">Sign in</Link> to skip anime you have already completed.</p>}
+      </div>
 
       <div className="mt-10 grid min-h-80 place-items-center" aria-live="polite">
         {state.phase === 'rolling' && (
@@ -75,6 +87,7 @@ export default function RandomAnimePage() {
               {a.title_native && <p className="font-jp text-slate-500" lang="ja">{a.title_native}</p>}
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">{[a.format_display, a.year, a.status_display].filter(Boolean).join(' · ')}</p>
               <p className="text-sm text-slate-500">{a.genres.join(' · ')}</p>
+              <p className="mt-1 text-xs text-slate-500">Picked from {a.pool_size} matching title{a.pool_size === 1 ? '' : 's'}{a.excluded ? ` (${a.excluded} you have seen skipped)` : ''}.</p>
               <span className="btn-ghost mt-4">View details →</span>
             </div>
           </Link>

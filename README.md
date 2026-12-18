@@ -44,6 +44,7 @@ python manage.py import_characters # characters + voice actors for every title (
 python manage.py sync_ratings      # AniList + Kitsu (+ MyAnimeList) ratings for every title (~5 minutes)
 python manage.py seed_industry_awards               # sourced official award records
 python manage.py seed_community_awards --year 2026  # opens a fan-vote edition (see below)
+python manage.py send_notifications  # episode, award and housekeeping notices (schedule it, see below)
 python manage.py createsuperuser   # optional, for /admin
 python manage.py runserver
 ```
@@ -52,6 +53,8 @@ python manage.py runserver
 `postgres://animeverse:password@localhost:5432/animeverse`. If it is not set, a local SQLite file is used so you can start before installing Postgres.
 
 **Ratings sync:** `sync_ratings --provider anilist|kitsu|jikan|mal|all` (default `all`). For MyAnimeList scores, register a free client at https://myanimelist.net/apiconfig and set `MAL_CLIENT_ID` in `backend/.env`; without it, `all` tries the Jikan mirror instead. A provider that cannot be reached is logged as failed and existing data is kept. Run it on a schedule (e.g. daily) to keep scores current.
+
+**Notifications:** run `send_notifications` on a schedule (every 15–60 minutes). It records episodes that have aired according to AniList's schedule, announces award voting and results, and deletes read notifications older than 90 days. Run `sync_ratings --provider anilist` daily as well: it refreshes each title's status and airing schedule, which is what produces "now airing", "finished" and "new episode" notices.
 
 **Community awards:** `seed_community_awards --year 2026 [--opens 2026-12-01 --closes 2027-01-31]` creates or refreshes an edition. Nominees are picked by rules stored on each category and shown to voters (for example, the most popular series that premiered that year). Categories with no reliable data (villains, couples, songs, fight scenes) are left empty for moderators to fill in the admin. A category that already has votes is never rebuilt.
 
@@ -90,7 +93,7 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 | GET    | `/api/users/<username>/`     | Public profile (404 if the profile is private) |
 | GET    | `/api/anime/`                | Paginated list. Filters: `q`, `category`, `genre`, `studio`, `format`, `status`, `season`, `year`, `year_min`, `year_max`, `country`. Sort: `popularity`, `score`, `trending`, `newest`, `oldest`, `title`. `page`, `page_size` (max 60). |
 | GET    | `/api/anime/<slug>/`         | Full detail: titles, synopsis, studios, producers, themes, relations, per-provider ratings |
-| GET    | `/api/anime/random/`         | Random title; accepts the same filters as the list |
+| GET    | `/api/anime/random/`         | Random title; accepts the same filters as the list. Signed in, `exclude=completed\|listed` skips titles on your watchlist. Returns `pool_size`. |
 | GET    | `/api/genres/?kind=genre\|theme` | Genres or themes with title counts |
 | GET    | `/api/categories/`           | The 20 AnimeVerse collections with counts and preview posters |
 | GET    | `/api/studios/?q=`           | Animation studios |
@@ -118,6 +121,15 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 | GET    | `/api/awards/`, `/api/awards/<edition>/` | Community award editions, categories, nominees; results only after voting closes |
 | PUT/DELETE | `/api/awards/<edition>/<category>/vote/` | Cast, change or withdraw a vote while voting is open |
 | GET    | `/api/awards/industry/?organization=&result=` | Official award records, each with its source |
+| GET    | `/api/search/suggest/?q=`    | Grouped quick results: anime, characters, voice actors, studios, genres |
+| GET    | `/api/compare/characters/?c=a,b[,c,d]` | 2–4 character profiles side by side, with shared anime and the links between them |
+| GET/PUT/DELETE | `/api/compare/matchup/<a>/<b>/` | Members' head-to-head opinions per aspect (`a`, `b`, `even`); clearly not official stats |
+| GET    | `/api/relationships/`        | Anime and characters with the most recorded relationships |
+| GET    | `/api/relationships/graph/?anime=\|character=&depth=&status=&spoilers=` | Nodes and edges for the relationship explorer (max 80 nodes) |
+| GET    | `/api/me/notifications/?unread=1`, `/count/` | Your notifications / unread count |
+| POST   | `/api/me/notifications/read/` | `{ids}` or `{all: true}`; `read: false` marks unread |
+| DELETE | `/api/me/notifications/<id>/` | Remove one notification |
+| GET/PATCH | `/api/me/notifications/settings/` | Which kinds of notice you receive |
 | GET    | `/api/rankings/studios/`     | `metric` (`popularity`, `score`, `titles`), `min_titles` (default 3); top 50 with methodology |
 
 ## Accounts and privacy
@@ -139,6 +151,13 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 - Reports are private. When `REVIEW_REPORT_FLAG_THRESHOLD` (default 3) different users have open reports on a review, it is hidden until a moderator decides. The author still sees it, with its state. Moderators hide or restore reviews from the Django admin, which resolves the reports.
 - Community awards are labelled as fan votes everywhere. Vote counts stay hidden until voting closes.
 - Official industry awards (Academy Awards, Japan Academy Film Prize) are added only after checking each entry against its source, which is linked on every row. The list is not exhaustive.
+
+## Exploring
+
+- **Comparison** shows recorded facts only. AnimeVerse does not invent power levels; strength, speed and similar aspects are members' head-to-head opinions, labelled "Fan opinion · not official" with their vote counts.
+- **Relationship explorer** draws only relationships stored with a source. Confirmed links are solid, interpretations dashed, fan theories dotted, and spoiler links are hidden until you choose to show them. A text list of every connection sits beside the graph.
+- **Notifications** cover watchlist and favourite titles (status changes, new episodes from AniList's airing schedule), likes on your reviews, new reviews of titles in your public collections (off by default), award voting and results, and moderation decisions. Each kind can be turned off in Settings, except moderation notices.
+- **Search**: press `Ctrl/⌘ K` or `/` anywhere for quick results; the search page has tabs for anime, movies, characters, voice actors, studios, genres and reviews.
 
 ## Data sources
 
@@ -185,6 +204,6 @@ cd frontend && npm run lint && npm run build
 4. **External ratings & rankings** ✅ AniList + Kitsu ratings (MyAnimeList ready), global, genre, character and studio rankings
 5. **User accounts** ✅ JWT auth, profiles with avatars, preferences, favourites, watchlist, public/private collections, history
 6. **Community** ✅ ratings, reviews with spoiler tags, helpful votes, reports with auto-hide, community rankings, fan-vote awards, sourced industry awards
-7. Advanced features (comparison, relationship graph, random, search)
+7. **Advanced features** ✅ character comparison with fan matchups, relationship explorer, smarter random picks, global search, notifications
 8. Admin dashboard
 9. Testing & deployment

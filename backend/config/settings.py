@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "apps.characters",
     "apps.library",
     "apps.community",
+    "apps.notifications",
 ]
 
 MIDDLEWARE = [

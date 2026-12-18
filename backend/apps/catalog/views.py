@@ -65,11 +65,25 @@ class AnimeDetailView(generics.RetrieveAPIView):
 @permission_classes([AllowAny])
 def random_anime(request):
     """A random title matching the same filters as the list endpoint."""
-    ids = list(filter_anime(Anime.objects.all(), request.query_params).values_list("pk", flat=True))
+    qs = filter_anime(Anime.objects.all(), request.query_params)
+    excluded = 0
+    if request.user.is_authenticated:
+        p = request.query_params
+        mine = None
+        if p.get("exclude") == "listed":  # anything on the watchlist, in any status
+            mine = request.user.watchlist.values("anime_id")
+        elif p.get("exclude") == "completed":
+            mine = request.user.watchlist.filter(status="completed").values("anime_id")
+        if mine is not None:
+            before = qs.count()
+            qs = qs.exclude(pk__in=mine)
+            excluded = before - qs.count()
+    ids = list(qs.values_list("pk", flat=True))
     if not ids:
-        return Response({"detail": "No anime match these filters."}, status=404)
+        msg = "No anime match these filters." if not excluded else "You have already seen everything that matches these filters."
+        return Response({"detail": msg}, status=404)
     anime = card_queryset().get(pk=random.choice(ids))
-    return Response(AnimeCardSerializer(anime).data)
+    return Response({**AnimeCardSerializer(anime).data, "pool_size": len(ids), "excluded": excluded})
 
 
 @api_view(["GET"])

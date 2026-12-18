@@ -1,9 +1,10 @@
 from django.urls import path
 
-from . import rankings, views
+from . import rankings, search, views
 
 urlpatterns = [
     path("home/", views.home, name="home"),
+    path("search/suggest/", search.suggest, name="search-suggest"),
     path("anime/", views.AnimeListView.as_view(), name="anime-list"),
     path("anime/random/", views.random_anime, name="anime-random"),
     path("anime/<slug:slug>/", views.AnimeDetailView.as_view(), name="anime-detail"),

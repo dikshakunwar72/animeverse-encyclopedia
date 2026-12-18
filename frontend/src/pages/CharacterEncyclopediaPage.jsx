@@ -55,6 +55,11 @@ export default function CharacterEncyclopediaPage() {
           <p className="mt-3 max-w-2xl text-slate-600 dark:text-slate-400">
             {facets.data ? `${formatNumber(facets.data.total)} characters` : 'Characters'} from the AnimeVerse catalog, with profiles, voice actors and relationships sourced from AniList.
           </p>
+          <p className="mt-3 flex flex-wrap gap-2 text-sm">
+            <Link to="/compare" className="rounded-full bg-white/70 px-3 py-1 font-semibold text-fuchsia-700 ring-1 ring-fuchsia-200 hover:bg-white dark:bg-white/5 dark:text-fuchsia-200 dark:ring-white/10">⇄ Compare characters</Link>
+            <Link to="/relationships" className="rounded-full bg-white/70 px-3 py-1 font-semibold text-fuchsia-700 ring-1 ring-fuchsia-200 hover:bg-white dark:bg-white/5 dark:text-fuchsia-200 dark:ring-white/10">◎ Relationship explorer</Link>
+            <Link to="/random/character" className="rounded-full bg-white/70 px-3 py-1 font-semibold text-fuchsia-700 ring-1 ring-fuchsia-200 hover:bg-white dark:bg-white/5 dark:text-fuchsia-200 dark:ring-white/10">✦ Random character</Link>
+          </p>
           <div className="mt-6 flex max-w-2xl flex-col gap-2 sm:flex-row">
             <label className="flex-1"><span className="sr-only">Character name</span>
               <input type="search" value={name} onChange={(e) => setName(e.target.value)} placeholder="Character name (English or Japanese)…" className={`${field} py-3`} />

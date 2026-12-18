@@ -220,6 +220,44 @@ class AwardVote(models.Model):
         constraints = [models.UniqueConstraint(fields=["user", "category"], name="one_vote_per_user_category")]
 
 
+# ---------------------------------------------------------------- character matchups
+
+class CharacterMatchupVote(models.Model):
+    """One member's opinion on which of two characters is ahead on one aspect.
+
+    These are fan opinions, never official statistics. Pairs are stored in a fixed
+    order (lower id first) so A-vs-B and B-vs-A share their votes.
+    """
+
+    class Aspect(models.TextChoices):
+        STRENGTH = "strength", "Strength"
+        SPEED = "speed", "Speed"
+        INTELLIGENCE = "intelligence", "Intelligence"
+        DURABILITY = "durability", "Durability"
+        FIGHTING = "fighting", "Fighting skill"
+        EXPERIENCE = "experience", "Experience"
+
+    class Choice(models.TextChoices):
+        FIRST = "first", "First character"
+        SECOND = "second", "Second character"
+        EVEN = "even", "Too close to call"
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="matchup_votes")
+    first = models.ForeignKey(Character, on_delete=models.CASCADE, related_name="+")
+    second = models.ForeignKey(Character, on_delete=models.CASCADE, related_name="+")
+    aspect = models.CharField(max_length=14, choices=Aspect.choices)
+    choice = models.CharField(max_length=6, choices=Choice.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "first", "second", "aspect"], name="one_matchup_vote_per_aspect"),
+            models.CheckConstraint(condition=Q(first__lt=models.F("second")), name="matchup_pair_ordered"),
+        ]
+        indexes = [models.Index(fields=["first", "second", "aspect"])]
+
+
 # ---------------------------------------------------------------- official industry awards
 
 class IndustryAward(models.Model):

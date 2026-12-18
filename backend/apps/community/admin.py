@@ -1,6 +1,9 @@
 from django.contrib import admin, messages
 from django.utils import timezone
 
+from apps.notifications.models import Notification
+from apps.notifications.services import notify
+
 from .models import (AnimeRating, AwardCategory, AwardEdition, AwardNomination, AwardVote, IndustryAward, Review,
                      ReviewReport)
 
@@ -25,6 +28,11 @@ class ReviewAdmin(admin.ModelAdmin):
 
     @admin.action(description="Hide selected reviews (uphold open reports)")
     def hide(self, request, queryset):
+        for review in queryset.select_related("anime"):
+            notify([review.user_id], Notification.Kind.MODERATION, f"hidden:{review.pk}:{timezone.now():%Y%m%d%H%M}",
+                   "A moderator hid one of your reviews",
+                   f"“{review.title}” on {review.anime.title} is no longer public. You can still see and edit it.",
+                   f"/anime/{review.anime.slug}#reviews")
         queryset.update(status=Review.Status.HIDDEN)
         ReviewReport.objects.filter(review__in=queryset, status=ReviewReport.Status.OPEN).update(
             status=ReviewReport.Status.UPHELD, resolved_at=timezone.now(), resolved_by=request.user)

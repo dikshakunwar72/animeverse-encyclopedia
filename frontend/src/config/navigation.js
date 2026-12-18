@@ -28,8 +28,8 @@ export const footerNav = [
     title: 'Characters',
     links: [
       { to: '/characters', label: 'Encyclopedia' },
-      { to: '/relationships', label: 'Relationship Explorer', phase: 7 },
-      { to: '/compare', label: 'Compare Characters', phase: 7 },
+      { to: '/relationships', label: 'Relationship Explorer' },
+      { to: '/compare', label: 'Compare Characters' },
       { to: '/random/character', label: 'Random Character' },
     ],
   },
@@ -56,6 +56,16 @@ export const roadmap = [
   { phase: 9, title: 'Testing & Deployment', detail: 'Full test pass, optimization, deployment, docs.' },
 ]
 
+// Discovery tools, listed in the mobile menu.
+export const exploreNav = [
+  { to: '/search', label: 'Search' },
+  { to: '/reviews', label: 'Member reviews' },
+  { to: '/compare', label: 'Compare characters' },
+  { to: '/relationships', label: 'Relationship explorer' },
+  { to: '/random/anime', label: 'Random anime' },
+  { to: '/random/character', label: 'Random character' },
+]
+
 // Links in the signed-in user's menu.
 export const ACCOUNT_LINKS = [
   ['/me', 'Dashboard'],
@@ -63,11 +73,12 @@ export const ACCOUNT_LINKS = [
   ['/me/favorites', 'Favourites'],
   ['/me/collections', 'Collections'],
   ['/me/ratings', 'Ratings & reviews'],
+  ['/me/notifications', 'Notifications'],
   ['/settings', 'Settings'],
 ]
 
 // The next phase to be built. Everything before it is done.
-export const CURRENT_PHASE = 7
+export const CURRENT_PHASE = 8
 
 // Every planned route, used to render an honest "in progress" page.
 export const plannedRoutes = [
