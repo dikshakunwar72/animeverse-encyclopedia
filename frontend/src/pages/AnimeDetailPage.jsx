@@ -6,7 +6,9 @@ import { AnimeLibraryActions } from '../components/library/LibraryActions'
 import { useRecordView } from '../hooks/useRecordView'
 import ExternalRatings from '../components/ratings/ExternalRatings'
 import ScoreDistribution from '../components/ratings/ScoreDistribution'
-import { ErrorState, PhaseNotice } from '../components/ui/States'
+import AwardsBox from '../components/community/AwardsBox'
+import CommunitySection from '../components/community/CommunitySection'
+import { ErrorState } from '../components/ui/States'
 import { useApi } from '../hooks/useApi'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 import NotFoundPage from './NotFoundPage'
@@ -69,6 +71,7 @@ function DetailSkeleton() {
 export default function AnimeDetailPage() {
   const { slug } = useParams()
   const { data: a, error, status, loading, reload } = useApi(`/anime/${slug}/`)
+  const community = useApi(`/anime/${slug}/community/`)
   useDocumentTitle(a?.title)
   useRecordView('anime', a?.slug)
 
@@ -154,9 +157,14 @@ export default function AnimeDetailPage() {
               </div>
               <ExternalRatings ratings={a.external_ratings} />
               <Distributions ratings={a.external_ratings} />
-              <PhaseNotice phase={6} title="AnimeVerse community rating">
-                Members will rate titles from 1 to 10 and write reviews. Community scores are kept separate from external ratings.
-              </PhaseNotice>
+            </section>
+
+            <section aria-labelledby="community" className="space-y-4">
+              <div>
+                <h2 id="community" className="font-display text-xl font-bold">Community ratings & reviews</h2>
+                <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">AnimeVerse members only, on a 1–10 scale.</p>
+              </div>
+              <CommunitySection slug={a.slug} title={a.title} summary={community} />
             </section>
 
             {a.themes.length > 0 && (
@@ -183,6 +191,7 @@ export default function AnimeDetailPage() {
 
           {/* Sidebar facts */}
           <aside className="space-y-6">
+            <AwardsBox data={community.data} />
             <div className="card p-5">
               <h2 className="mb-2 font-semibold">Information</h2>
               <dl>

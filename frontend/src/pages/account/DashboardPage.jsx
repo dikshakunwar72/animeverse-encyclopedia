@@ -6,7 +6,7 @@ import AccountHeader from '../../components/library/AccountHeader'
 import CollectionCard from '../../components/library/CollectionCard'
 import WatchRow from '../../components/library/WatchRow'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
-import { EmptyState, ErrorState, PhaseNotice, SectionHeading } from '../../components/ui/States'
+import { EmptyState, ErrorState, SectionHeading } from '../../components/ui/States'
 import { useApi } from '../../hooks/useApi'
 import { useDocumentTitle } from '../../hooks/useDocumentTitle'
 import api from '../../lib/api'
@@ -131,10 +131,28 @@ export default function DashboardPage() {
               )}
             </section>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <PhaseNotice phase={6} title="Your ratings">Rate titles 1–10. Your scores will appear here and feed the separate AnimeVerse community score.</PhaseNotice>
-              <PhaseNotice phase={6} title="Your reviews">Reviews you write, with spoiler tags and helpful votes.</PhaseNotice>
-            </div>
+            <section aria-labelledby="community-stats">
+              <SectionHeading id="community-stats" title="Ratings & reviews" to="/me/ratings" linkLabel="See all" />
+              {d.community.ratings || d.community.reviews ? (
+                <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {[
+                    ['Titles rated', d.community.ratings],
+                    ['Your average', d.community.average_rating != null ? `${d.community.average_rating.toFixed(1)} / 10` : '—'],
+                    ['Reviews written', d.community.reviews],
+                    ['Helpful votes received', d.community.helpful_received],
+                  ].map(([label, value]) => (
+                    <div key={label} className="card p-4">
+                      <dt className="text-xs text-slate-500">{label}</dt>
+                      <dd className="font-display mt-1 text-2xl font-bold">{value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : (
+                <EmptyState title="You haven't rated anything yet" action={<Link to="/anime" className="btn-primary mt-4">Find something to rate</Link>}>
+                  Rate titles from 1 to 10 on any anime page and write reviews. Your scores count toward the separate AnimeVerse community rating.
+                </EmptyState>
+              )}
+            </section>
           </>
         )}
       </div>

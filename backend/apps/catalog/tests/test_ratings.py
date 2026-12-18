@@ -117,7 +117,7 @@ class RankingApiTests(TestCase):
 
     def test_meta_and_studios(self):
         meta = self.client.get("/api/rankings/").json()
-        self.assertEqual([s["provider"] for s in meta["sources"]], ["anilist", "kitsu", "mal"])
+        self.assertEqual([s["provider"] for s in meta["sources"]], ["anilist", "kitsu", "mal", "animeverse"])
         studios = self.client.get("/api/rankings/studios/?min_titles=1").json()
         self.assertEqual(studios["results"][0]["name"], "Test Studio")
         self.assertIn("methodology", studios)

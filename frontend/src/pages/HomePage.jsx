@@ -3,7 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import AnimeShelf from '../components/anime/AnimeShelf'
 import CharacterCard, { CharacterImage } from '../components/characters/CharacterCard'
 import NightSky from '../components/ui/NightSky'
-import { ErrorState, PhaseNotice, SectionHeading } from '../components/ui/States'
+import LatestReviews from '../components/community/LatestReviews'
+import { ErrorState, SectionHeading } from '../components/ui/States'
 import { CURRENT_PHASE, roadmap } from '../config/navigation'
 import { useApi } from '../hooks/useApi'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -171,8 +172,14 @@ export default function HomePage() {
           </section>
         )}
 
+        <LatestReviews />
+
         <div className="grid gap-4 md:grid-cols-2">
-          <PhaseNotice phase={6} title="Latest community reviews">Member reviews, with spoiler tags and helpful votes.</PhaseNotice>
+          <Link to="/awards" className="group rounded-2xl bg-gradient-to-br from-violet-500/20 to-sakura-400/10 p-6 ring-1 ring-violet-400/30 transition hover:ring-violet-400">
+            <p className="text-xs font-semibold tracking-widest text-violet-600 uppercase dark:text-violet-300">Anime Awards</p>
+            <p className="mt-1 font-semibold">Vote in the AnimeVerse Community Awards →</p>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">Fan-voted categories from Anime of the Year to Best Studio Ghibli Film, plus official industry awards with their sources.</p>
+          </Link>
           <Link to="/rankings" className="group rounded-2xl bg-gradient-to-br from-amber-400/20 to-fuchsia-500/10 p-6 ring-1 ring-amber-400/30 transition hover:ring-amber-400">
             <p className="text-xs font-semibold tracking-widest text-amber-600 uppercase dark:text-amber-300">Global rankings</p>
             <p className="mt-1 font-semibold">Highest rated, most popular and most favourited, source by source →</p>

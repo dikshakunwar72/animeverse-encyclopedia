@@ -2,10 +2,10 @@ import { useState } from 'react'
 import { formatNumber } from '../../lib/format'
 
 /**
- * Vertical bar chart of how many users gave each score (AniList buckets 10–100).
+ * Vertical bar chart of how many users gave each score (AniList buckets 10–100, AnimeVerse 1–10).
  * Single series: one color, no legend, tooltip on hover/focus, and a table view.
  */
-export default function ScoreDistribution({ distribution, providerName = 'AniList' }) {
+export default function ScoreDistribution({ distribution, providerName = 'AniList', unit = 'users', title = 'Score distribution', source }) {
   const [active, setActive] = useState(null)
   if (!distribution?.length) return null
 
@@ -16,8 +16,8 @@ export default function ScoreDistribution({ distribution, providerName = 'AniLis
   return (
     <figure className="card p-5">
       <figcaption className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-semibold">Score distribution</span>
-        <span className="text-xs text-slate-500 dark:text-slate-400">{formatNumber(total)} {providerName} users · source: {providerName}</span>
+        <span className="font-semibold">{title}</span>
+        <span className="text-xs text-slate-500 dark:text-slate-400">{formatNumber(total)} {providerName} {unit} · source: {source || providerName}</span>
       </figcaption>
 
       <div className="relative">
@@ -35,7 +35,7 @@ export default function ScoreDistribution({ distribution, providerName = 'AniLis
                 onMouseLeave={() => setActive(null)}
                 onFocus={() => setActive(d.score)}
                 onBlur={() => setActive(null)}
-                aria-label={`Score ${d.score}: ${formatNumber(d.amount)} users, ${pct.toFixed(1)}%`}
+                aria-label={`Score ${d.score}: ${formatNumber(d.amount)} ${unit}, ${pct.toFixed(1)}%`}
               >
                 <span
                   className={`block w-full rounded-t-[4px] transition-colors ${isActive ? 'bg-violet-700 dark:bg-violet-300' : 'bg-violet-500 dark:bg-violet-400'}`}
@@ -49,7 +49,7 @@ export default function ScoreDistribution({ distribution, providerName = 'AniLis
                 {isActive && (
                   <span role="tooltip" className="pointer-events-none absolute bottom-full left-1/2 z-10 mb-2 -translate-x-1/2 rounded-lg bg-midnight-900 px-2.5 py-1.5 text-left text-xs whitespace-nowrap text-white shadow-lg dark:bg-white dark:text-midnight-900">
                     <strong className="block">Score {d.score}</strong>
-                    {formatNumber(d.amount)} users · {pct.toFixed(1)}%
+                    {formatNumber(d.amount)} {unit} · {pct.toFixed(1)}%
                   </span>
                 )}
               </button>
@@ -64,7 +64,7 @@ export default function ScoreDistribution({ distribution, providerName = 'AniLis
       <details className="mt-4 text-sm">
         <summary className="cursor-pointer text-violet-600 dark:text-violet-300">Show as table</summary>
         <table className="mt-2 w-full text-left text-xs">
-          <thead><tr className="text-slate-500"><th className="py-1 font-medium">Score</th><th className="font-medium">Users</th><th className="font-medium">Share</th></tr></thead>
+          <thead><tr className="text-slate-500"><th className="py-1 font-medium">Score</th><th className="font-medium capitalize">{unit}</th><th className="font-medium">Share</th></tr></thead>
           <tbody>
             {distribution.map((d) => (
               <tr key={d.score} className="border-t border-violet-100 dark:border-white/5">

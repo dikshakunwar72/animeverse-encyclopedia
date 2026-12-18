@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     "apps.catalog",
     "apps.characters",
     "apps.library",
+    "apps.community",
 ]
 
 MIDDLEWARE = [
@@ -130,6 +131,9 @@ REST_FRAMEWORK = {
         "login": os.getenv("THROTTLE_LOGIN", "10/min"),
         "register": os.getenv("THROTTLE_REGISTER", "20/hour"),
         "password": os.getenv("THROTTLE_PASSWORD", "10/hour"),
+        # Applied to review writes and reads on the same views; generous enough for browsing.
+        "reviews": os.getenv("THROTTLE_REVIEWS", "120/min"),
+        "reports": os.getenv("THROTTLE_REPORTS", "20/hour"),
     },
     # `?format=` is used to filter anime by format (TV, MOVIE...), not to pick a renderer.
     "URL_FORMAT_OVERRIDE": None,
@@ -151,6 +155,9 @@ SIMPLE_JWT = {
 DATA_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 FILE_UPLOAD_MAX_MEMORY_SIZE = 5 * 1024 * 1024
 AVATAR_MAX_BYTES = 2 * 1024 * 1024
+
+# Hide a review until a moderator decides once this many different users have open reports on it.
+REVIEW_REPORT_FLAG_THRESHOLD = int(os.getenv("REVIEW_REPORT_FLAG_THRESHOLD", "3"))
 
 # CORS: only the frontend origin(s) may call the API from a browser.
 CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS", "http://localhost:5173")

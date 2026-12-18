@@ -5,6 +5,8 @@ Rules (shown to users on the rankings page):
 - Each ranking uses ONE source. Scores from different platforms are never combined.
 - Score rankings only include titles with at least `min_votes` votes on that source
   (default 1,000), so a handful of votes cannot top the chart.
+- The AnimeVerse community source is computed live from AnimeVerse users' ratings and
+  reviews only (default minimum: COMMUNITY_MIN_VOTES ratings).
 - Positions are AnimeVerse's ordering of the filtered catalog, not the provider's own
   global rank (which is shown separately where the provider reports one).
 """
@@ -21,6 +23,11 @@ from .models import Anime, AnimeExternalRating, DataSyncLog, Provider, Studio
 from .serializers import ATTRIBUTION, AnimeCardSerializer
 
 DEFAULT_MIN_VOTES = 1000
+COMMUNITY = "animeverse"
+COMMUNITY_MIN_VOTES = 3
+COMMUNITY_METRICS = {
+    "score": "Average community rating", "ratings": "Number of ratings", "reviews": "Most reviewed",
+}
 
 # provider -> metric -> (model field, label)
 METRICS = {
@@ -54,7 +61,57 @@ def ranking_meta(request):
             "last_synced": last_success(provider),
             "metrics": [{"key": k, "label": label} for k, (_, label) in metrics.items()],
         })
+    for o in out:
+        o.update(live=False, default_min_votes=DEFAULT_MIN_VOTES, min_vote_options=[0, 100, 1000, 10000, 50000])
+    from apps.community.models import AnimeRating
+    out.append({
+        "provider": COMMUNITY, "name": "AnimeVerse community", "url": "/reviews",
+        "titles_with_data": AnimeRating.objects.values("anime").distinct().count(),
+        "last_synced": None, "live": True, "default_min_votes": COMMUNITY_MIN_VOTES,
+        "min_vote_options": [1, 3, 10, 50, 100],
+        "metrics": [{"key": k, "label": v} for k, v in COMMUNITY_METRICS.items()],
+    })
     return Response({"sources": out, "default_min_votes": DEFAULT_MIN_VOTES})
+
+
+def community_rankings(request, metric):
+    from apps.catalog.views import card_queryset
+    from apps.community.models import Review
+
+    p = request.query_params
+    try:
+        min_votes = max(0, int(p.get("min_votes", COMMUNITY_MIN_VOTES)))
+    except ValueError:
+        min_votes = COMMUNITY_MIN_VOTES
+    qs = filter_anime(card_queryset(), p).annotate(
+        c_avg=Avg("community_ratings__score"),
+        c_count=Count("community_ratings", distinct=True),
+        c_reviews=Count("reviews", filter=Q(reviews__status=Review.Status.VISIBLE), distinct=True),
+    )
+    if metric == "score":
+        qs = qs.filter(c_count__gte=max(1, min_votes)).order_by("-c_avg", "-c_count", "title")
+    elif metric == "ratings":
+        qs = qs.filter(c_count__gt=0).order_by("-c_count", "-c_avg", "title")
+    else:
+        qs = qs.filter(c_reviews__gt=0).order_by("-c_reviews", "-c_count", "title")
+    paginator = StandardPagination()
+    page = paginator.paginate_queryset(qs, request)
+    offset = (paginator.page.number - 1) * paginator.get_page_size(request)
+    value = {"score": "c_avg", "ratings": "c_count", "reviews": "c_reviews"}[metric]
+    rows = [{
+        "position": offset + i + 1, "anime": AnimeCardSerializer(a).data,
+        "value": round(getattr(a, value), 2) if metric == "score" else getattr(a, value),
+        "score": round(a.c_avg, 2) if a.c_avg is not None else None, "score_scale": 10,
+        "votes": a.c_count, "reviews": a.c_reviews, "popularity": None, "favourites": None,
+        "provider_rank": None, "provider_popularity_rank": None, "fetched_at": None,
+    } for i, a in enumerate(page)]
+    resp = paginator.get_paginated_response(rows)
+    resp.data.update({
+        "source": COMMUNITY, "source_name": "AnimeVerse community", "metric": metric,
+        "metric_label": COMMUNITY_METRICS[metric], "min_votes": min_votes if metric == "score" else None,
+        "last_synced": None, "live": True,
+    })
+    return resp
 
 
 @api_view(["GET"])
@@ -64,6 +121,10 @@ def anime_rankings(request):
     p = request.query_params
     source = p.get("source", Provider.ANILIST)
     metric = p.get("metric", "score")
+    if source == COMMUNITY:
+        if metric not in COMMUNITY_METRICS:
+            return Response({"detail": "Unknown source or metric."}, status=400)
+        return community_rankings(request, metric)
     if source not in METRICS or metric not in METRICS[source]:
         return Response({"detail": "Unknown source or metric."}, status=400)
     field, label = METRICS[source][metric]

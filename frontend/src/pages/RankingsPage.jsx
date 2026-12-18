@@ -8,6 +8,7 @@ import { FORMATS, formatCompact, formatDate, formatNumber, SEASONS, STATUSES } f
 
 const SOURCE_STYLE = {
   anilist: 'from-sky-500 to-cyan-400', kitsu: 'from-orange-500 to-rose-500', mal: 'from-blue-700 to-blue-500',
+  animeverse: 'from-violet-600 to-pink-500',
 }
 
 // Preset rankings, including the genre rankings. Each is just a set of URL filters.
@@ -65,7 +66,7 @@ function AnimeRankings({ params, update, meta }) {
       <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Rating source">
         {(meta?.sources || []).map((s) => (
           <button key={s.provider} type="button" role="radio" aria-checked={source === s.provider}
-            onClick={() => update({ source: s.provider, metric: s.metrics.some((m) => m.key === metric) ? metric : 'score' })}
+            onClick={() => update({ source: s.provider, metric: s.metrics.some((m) => m.key === metric) ? metric : 'score', min_votes: '' })}
             className={`rounded-2xl border px-4 py-2 text-left text-sm transition ${source === s.provider ? 'border-transparent bg-gradient-to-r text-white shadow-lg ' + SOURCE_STYLE[s.provider] : 'border-amber-200 hover:bg-amber-50 dark:border-white/10 dark:hover:bg-white/5'}`}>
             <span className="block font-semibold">{s.name}</span>
             <span className={`text-xs ${source === s.provider ? 'text-white/85' : 'text-slate-500'}`}>
@@ -109,8 +110,8 @@ function AnimeRankings({ params, update, meta }) {
         <input aria-label="Release year" type="number" min="1960" max="2030" placeholder="Year" className={`${field} w-24`} value={filters.year} onChange={(e) => update({ year: e.target.value })} />
         {metric === 'score' && (
           <label className="flex items-center gap-2 text-sm">Min. votes
-            <select className={field} value={filters.min_votes || String(meta?.default_min_votes || 1000)} onChange={(e) => update({ min_votes: e.target.value })}>
-              {['0', '100', '1000', '10000', '50000'].map((v) => <option key={v} value={v}>{formatNumber(Number(v))}</option>)}
+            <select className={field} value={filters.min_votes || String(sourceMeta?.default_min_votes ?? meta?.default_min_votes ?? 1000)} onChange={(e) => update({ min_votes: e.target.value })}>
+              {(sourceMeta?.min_vote_options || [0, 100, 1000, 10000, 50000]).map((v) => <option key={v} value={String(v)}>{formatNumber(v)}</option>)}
             </select>
           </label>
         )}
@@ -118,15 +119,15 @@ function AnimeRankings({ params, update, meta }) {
       </div>
 
       <p className="mt-4 text-xs text-slate-500 dark:text-slate-400">
-        {d ? <>Ranked by <strong>{d.source_name} · {d.metric_label}</strong>{d.min_votes ? `, titles with at least ${formatNumber(d.min_votes)} votes` : ''}. {formatNumber(d.count)} titles. Last synced {formatDate(d.last_synced)}.</> : 'Loading…'}
+        {d ? <>Ranked by <strong>{d.source_name} · {d.metric_label}</strong>{d.min_votes ? `, titles with at least ${formatNumber(d.min_votes)} ${d.live ? 'ratings' : 'votes'}` : ''}. {formatNumber(d.count)} titles. {d.live ? 'Live from AnimeVerse members’ ratings and reviews.' : `Last synced ${formatDate(d.last_synced)}.`}</> : 'Loading…'}
       </p>
 
       <div className="mt-8" aria-live="polite">
         {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
           : list.loading ? <div className="space-y-3">{Array.from({ length: 8 }, (_, i) => <div key={i} className="skeleton h-24 rounded-2xl" />)}</div>
             : d.count === 0 ? (
-              <EmptyState title={sourceMeta?.titles_with_data ? 'No titles match these filters' : `${sourceMeta?.name} ratings are not available yet`}>
-                {sourceMeta?.titles_with_data ? 'Try loosening a filter or lowering the minimum votes.' : 'They appear here after the first successful sync. Nothing is shown until real data is fetched.'}
+              <EmptyState title={sourceMeta?.titles_with_data ? 'No titles match these filters' : sourceMeta?.live ? 'No AnimeVerse member has rated a title yet' : `${sourceMeta?.name} ratings are not available yet`}>
+                {sourceMeta?.titles_with_data ? 'Try loosening a filter or lowering the minimum votes.' : sourceMeta?.live ? 'Community rankings fill in as members rate and review anime.' : 'They appear here after the first successful sync. Nothing is shown until real data is fetched.'}
               </EmptyState>
             ) : (
               <>
@@ -144,7 +145,7 @@ function AnimeRankings({ params, update, meta }) {
                         </div>
                         <div className="shrink-0 text-right">
                           <p className="font-display text-xl font-bold">{displayValue(r, metric)}</p>
-                          <p className="text-xs text-slate-500">{metric === 'score' && r.votes != null ? `${formatCompact(r.votes)} votes` : d.metric_label}</p>
+                          <p className="text-xs text-slate-500">{metric === 'score' && r.votes != null ? `${formatCompact(r.votes)} ${d.live ? 'ratings' : 'votes'}` : d.metric_label}</p>
                           {r.provider_rank && metric === 'score' && <p className="text-[11px] text-slate-400">#{formatNumber(r.provider_rank)} on {d.source_name}</p>}
                         </div>
                       </Link>
@@ -269,7 +270,7 @@ export default function RankingsPage() {
           Data: <a className="underline" href="https://anilist.co" target="_blank" rel="noopener noreferrer">AniList</a>,{' '}
           <a className="underline" href="https://kitsu.app" target="_blank" rel="noopener noreferrer">Kitsu</a>
           {meta.data?.sources.find((s) => s.provider === 'mal')?.titles_with_data ? <>, <a className="underline" href="https://myanimelist.net" target="_blank" rel="noopener noreferrer">MyAnimeList</a></> : null}.
-          {' '}Most-watched rankings are not shown because no source reports reliable watch counts. “Most reviewed” arrives with community reviews.
+          {' '}Most-watched rankings are not shown because no source reports reliable watch counts. Pick “AnimeVerse community” for member ratings and the most-reviewed list.
         </p>
       </div>
     </div>

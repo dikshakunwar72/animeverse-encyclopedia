@@ -42,6 +42,8 @@ python manage.py migrate
 python manage.py import_catalog    # fetches the anime catalog from AniList (~1 minute)
 python manage.py import_characters # characters + voice actors for every title (resumable, ~30 minutes)
 python manage.py sync_ratings      # AniList + Kitsu (+ MyAnimeList) ratings for every title (~5 minutes)
+python manage.py seed_industry_awards               # sourced official award records
+python manage.py seed_community_awards --year 2026  # opens a fan-vote edition (see below)
 python manage.py createsuperuser   # optional, for /admin
 python manage.py runserver
 ```
@@ -50,6 +52,8 @@ python manage.py runserver
 `postgres://animeverse:password@localhost:5432/animeverse`. If it is not set, a local SQLite file is used so you can start before installing Postgres.
 
 **Ratings sync:** `sync_ratings --provider anilist|kitsu|jikan|mal|all` (default `all`). For MyAnimeList scores, register a free client at https://myanimelist.net/apiconfig and set `MAL_CLIENT_ID` in `backend/.env`; without it, `all` tries the Jikan mirror instead. A provider that cannot be reached is logged as failed and existing data is kept. Run it on a schedule (e.g. daily) to keep scores current.
+
+**Community awards:** `seed_community_awards --year 2026 [--opens 2026-12-01 --closes 2027-01-31]` creates or refreshes an edition. Nominees are picked by rules stored on each category and shown to voters (for example, the most popular series that premiered that year). Categories with no reliable data (villains, couples, songs, fight scenes) are left empty for moderators to fill in the admin. A category that already has votes is never rebuilt.
 
 ### Frontend
 
@@ -102,7 +106,18 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 | GET    | `/api/voice-actors/?q=&language=` | Voice actor search |
 | GET    | `/api/voice-actors/<slug>/`  | Voice actor profile and roles |
 | GET    | `/api/rankings/`             | Ranking sources, their metrics, titles with data and last sync |
-| GET    | `/api/rankings/anime/`       | `source` (`anilist`, `kitsu`, `mal`), `metric` (`score`, `popularity`, `favourites`, `trending`), `min_votes` (default 1000, score only) + every `/api/anime/` filter |
+| GET    | `/api/rankings/anime/`       | `source` (`anilist`, `kitsu`, `mal`, `animeverse`), `metric` (`score`, `popularity`, `favourites`, `trending`; community: `score`, `ratings`, `reviews`), `min_votes` (default 1000, or 3 for the community; score only) + every `/api/anime/` filter |
+| GET    | `/api/anime/<slug>/community/` | AnimeVerse rating (average, count, 1–10 distribution), review counts, your rating/review, sourced industry awards, closed fan-vote results |
+| GET/POST | `/api/anime/<slug>/reviews/?sort=&spoilers=exclude` | Visible reviews (`helpful`, `newest`, `oldest`, `highest`, `lowest`); POST `score`, `title`, `body` (80–8000 chars), `contains_spoilers` |
+| GET    | `/api/reviews/?q=&sort=&spoilers=exclude` | Reviews across the catalog |
+| GET/PATCH/DELETE | `/api/reviews/<id>/` | One review; changes are author-only (staff may delete) |
+| POST/DELETE | `/api/reviews/<id>/like/` | Mark helpful (not on your own review) |
+| POST   | `/api/reviews/<id>/report/`  | `reason` + optional `details`; one report per user |
+| GET    | `/api/me/ratings/`, `PUT/DELETE /api/me/ratings/<slug>/` | Your 1–10 scores |
+| GET    | `/api/me/reviews/`, `/api/users/<username>/reviews/` | Your reviews (any state) / a public profile's reviews |
+| GET    | `/api/awards/`, `/api/awards/<edition>/` | Community award editions, categories, nominees; results only after voting closes |
+| PUT/DELETE | `/api/awards/<edition>/<category>/vote/` | Cast, change or withdraw a vote while voting is open |
+| GET    | `/api/awards/industry/?organization=&result=` | Official award records, each with its source |
 | GET    | `/api/rankings/studios/`     | `metric` (`popularity`, `score`, `titles`), `min_titles` (default 3); top 50 with methodology |
 
 ## Accounts and privacy
@@ -115,6 +130,15 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 - Uploaded avatars are decoded, cropped to 320×320 and re-encoded as WebP, which strips EXIF/GPS metadata. Non-images are rejected.
 - Users can turn off viewing history, clear it, and delete their account with everything in it.
 - In development Django serves uploads from `backend/media/`. In production, serve `MEDIA_ROOT` from the web server or object storage.
+
+## Community
+
+- Members rate titles 1–10 and may write one review per title. A review always shows its author's current score.
+- The AnimeVerse rating is computed only from members' scores and is shown apart from every external platform, with its count. Under five ratings it is labelled as not yet reliable.
+- Spoiler-marked reviews are collapsed unless the reader opens them or reveals spoilers in settings; readers can also hide them entirely.
+- Reports are private. When `REVIEW_REPORT_FLAG_THRESHOLD` (default 3) different users have open reports on a review, it is hidden until a moderator decides. The author still sees it, with its state. Moderators hide or restore reviews from the Django admin, which resolves the reports.
+- Community awards are labelled as fan votes everywhere. Vote counts stay hidden until voting closes.
+- Official industry awards (Academy Awards, Japan Academy Film Prize) are added only after checking each entry against its source, which is linked on every row. The list is not exhaustive.
 
 ## Data sources
 
@@ -160,7 +184,7 @@ cd frontend && npm run lint && npm run build
 3. **Character encyclopedia** ✅ characters, voice actors, sourced relationships, spoiler controls
 4. **External ratings & rankings** ✅ AniList + Kitsu ratings (MyAnimeList ready), global, genre, character and studio rankings
 5. **User accounts** ✅ JWT auth, profiles with avatars, preferences, favourites, watchlist, public/private collections, history
-6. Community reviews & awards
+6. **Community** ✅ ratings, reviews with spoiler tags, helpful votes, reports with auto-hide, community rankings, fan-vote awards, sourced industry awards
 7. Advanced features (comparison, relationship graph, random, search)
 8. Admin dashboard
 9. Testing & deployment

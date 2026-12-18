@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import AnimeGrid from '../components/anime/AnimeGrid'
 import CharacterCard, { CharacterImage } from '../components/characters/CharacterCard'
 import Pagination from '../components/ui/Pagination'
-import { EmptyState, ErrorState, PhaseNotice } from '../components/ui/States'
+import { EmptyState, ErrorState } from '../components/ui/States'
 import { useApi } from '../hooks/useApi'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
@@ -18,6 +18,7 @@ export default function SearchPage() {
   const studios = useApi(q ? '/studios/' : null, { q, page_size: 8 })
   const characters = useApi(q ? '/characters/' : null, { q, page_size: 12 })
   const voiceActors = useApi(q ? '/voice-actors/' : null, { q, page_size: 8 })
+  const reviews = useApi(q ? '/reviews/' : null, { q, sort: 'helpful', page_size: 6 })
 
   const submit = (e) => {
     e.preventDefault()
@@ -87,7 +88,23 @@ export default function SearchPage() {
               ) : <AnimeGrid items={anime.data?.results || []} loading={anime.loading} />}
             <Pagination page={page} totalPages={anime.data?.total_pages} onChange={(p) => setParams({ q, page: String(p) })} />
           </section>
-          <PhaseNotice phase={6} title="Review search">Searching community reviews arrives with the community features.</PhaseNotice>
+          {reviews.data?.count > 0 && (
+            <section aria-labelledby="review-results">
+              <h2 id="review-results" className="mb-4 font-semibold">Reviews <span className="text-slate-500">· {reviews.data.count} mention “{q}”</span></h2>
+              <ul className="grid gap-3 md:grid-cols-2">
+                {reviews.data.results.map((r) => (
+                  <li key={r.id}>
+                    <Link to={`/anime/${r.anime.slug}#reviews`} className="card block p-4 transition hover:-translate-y-0.5">
+                      <span className="text-xs text-slate-500">{r.anime.title} · {r.score}/10 · {r.author.name}</span>
+                      <span className="mt-1 block font-semibold">{r.title}</span>
+                      <span className="mt-1 line-clamp-2 block text-sm text-slate-600 dark:text-slate-400">{r.contains_spoilers ? 'Contains spoilers. Open the review to read it.' : r.body}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+              {reviews.data.count > 6 && <Link to={`/reviews?q=${encodeURIComponent(q)}`} className="mt-3 inline-block text-sm font-semibold text-violet-600 hover:underline dark:text-violet-300">All review results →</Link>}
+            </section>
+          )}
         </div>
       )}
     </div>

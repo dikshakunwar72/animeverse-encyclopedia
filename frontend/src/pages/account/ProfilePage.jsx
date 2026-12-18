@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom'
 import AnimeShelf from '../../components/anime/AnimeShelf'
+import ReviewFeed from '../../components/community/ReviewFeed'
 import Avatar from '../../components/auth/Avatar'
 import CharacterCard from '../../components/characters/CharacterCard'
 import CollectionCard from '../../components/library/CollectionCard'
@@ -43,6 +44,8 @@ export default function ProfilePage() {
             {Object.entries(LABELS).map(([k, label]) => (
               <div key={k}><dt className="text-xs text-slate-500 uppercase">{label}</dt><dd className="font-display text-2xl font-bold tabular-nums">{p.watchlist_counts[k]}</dd></div>
             ))}
+            <div><dt className="text-xs text-slate-500 uppercase">Ratings</dt><dd className="font-display text-2xl font-bold tabular-nums">{p.community.ratings}</dd></div>
+            <div><dt className="text-xs text-slate-500 uppercase">Reviews</dt><dd className="font-display text-2xl font-bold tabular-nums">{p.community.reviews}</dd></div>
           </dl>
         </div>
       </section>
@@ -62,7 +65,13 @@ export default function ProfilePage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{p.collections.map((c) => <CollectionCard key={c.id} collection={c} />)}</div>
           ) : <p className="text-slate-500">No {p.is_owner ? '' : 'public '}collections yet.</p>}
         </section>
-        {!p.favorite_anime.length && !p.favorite_characters.length && !p.collections.length && (
+        {p.community.reviews > 0 && (
+          <section aria-labelledby="p-reviews" className="max-w-3xl">
+            <SectionHeading id="p-reviews" title="Reviews" />
+            <ReviewFeed path={`/users/${p.username}/reviews/`} showAnime pageSize={5} />
+          </section>
+        )}
+        {!p.favorite_anime.length && !p.favorite_characters.length && !p.collections.length && !p.community.reviews && (
           <p className="text-center text-slate-500">{p.is_owner ? 'Favourite some anime and characters to fill your profile.' : `${p.name} hasn't added anything public yet.`}</p>
         )}
       </div>

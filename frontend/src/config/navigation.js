@@ -7,6 +7,7 @@ export const mainNav = [
   { to: '/genres', label: 'Genres' },
   { to: '/characters', label: 'Characters' },
   { to: '/rankings', label: 'Rankings' },
+  { to: '/awards', label: 'Awards' },
   { to: '/ghibli', label: 'Ghibli' },
 ]
 
@@ -18,7 +19,8 @@ export const footerNav = [
       { to: '/genres', label: 'Genre Explorer' },
       { to: '/trending', label: 'Trending' },
       { to: '/rankings', label: 'Global Rankings' },
-      { to: '/awards', label: 'Anime Awards', phase: 6 },
+      { to: '/awards', label: 'Anime Awards' },
+      { to: '/reviews', label: 'Member Reviews' },
       { to: '/random/anime', label: 'Random Anime' },
     ],
   },
@@ -60,11 +62,12 @@ export const ACCOUNT_LINKS = [
   ['/me/watchlist', 'Watchlist'],
   ['/me/favorites', 'Favourites'],
   ['/me/collections', 'Collections'],
+  ['/me/ratings', 'Ratings & reviews'],
   ['/settings', 'Settings'],
 ]
 
 // The next phase to be built. Everything before it is done.
-export const CURRENT_PHASE = 6
+export const CURRENT_PHASE = 7
 
 // Every planned route, used to render an honest "in progress" page.
 export const plannedRoutes = [

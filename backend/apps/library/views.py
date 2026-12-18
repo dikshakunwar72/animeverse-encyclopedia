@@ -17,6 +17,7 @@ from apps.catalog.views import card_queryset as anime_cards
 from apps.characters.models import Character
 from apps.characters.serializers import CharacterCardSerializer
 from apps.characters.views import card_queryset as character_cards
+from apps.community.views import community_summary_for
 from apps.core.pagination import StandardPagination
 
 from .models import CollectionItem, UserCollection, UserFavoriteAnime, UserFavoriteCharacter, UserWatchlist, ViewHistory
@@ -306,6 +307,7 @@ def dashboard(request):
         "collections": CollectionSerializer(collection_qs().filter(user=user)[:6], many=True).data,
         "recent_anime": [history_out(r) for r in history_rows(user, "anime", 12)],
         "recent_characters": [history_out(r) for r in history_rows(user, "character", 12)],
+        "community": community_summary_for(user),
     })
 
 
@@ -327,4 +329,5 @@ def public_profile(request, username):
         "favorite_anime": [favorite_out("anime", r) for r in favorite_rows(user, "anime")[:12]],
         "favorite_characters": [favorite_out("characters", r) for r in favorite_rows(user, "characters")[:12]],
         "collections": CollectionSerializer(colls, many=True).data,
+        "community": community_summary_for(user),
     })
