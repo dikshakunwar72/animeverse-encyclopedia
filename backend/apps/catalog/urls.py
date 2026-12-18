@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import rankings, search, views
+from . import franchise_views, rankings, search, views
 
 urlpatterns = [
     path("home/", views.home, name="home"),
@@ -8,6 +8,7 @@ urlpatterns = [
     path("anime/", views.AnimeListView.as_view(), name="anime-list"),
     path("anime/random/", views.random_anime, name="anime-random"),
     path("anime/<slug:slug>/", views.AnimeDetailView.as_view(), name="anime-detail"),
+    path("anime/<slug:slug>/franchise/", franchise_views.anime_franchise, name="anime-franchise"),
     path("genres/", views.genre_list, name="genre-list"),
     path("categories/", views.category_list, name="category-list"),
     path("categories/<slug:slug>/", views.category_detail, name="category-detail"),

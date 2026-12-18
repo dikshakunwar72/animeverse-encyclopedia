@@ -11,6 +11,7 @@ const COMMANDS = [
   ['python manage.py send_notifications', 'Aired episodes, award announcements, clean-up (every 15–60 minutes).'],
   ['python manage.py import_catalog', 'New and changed anime from AniList.'],
   ['python manage.py import_characters', 'Characters and voice actors (resumable).'],
+  ['python manage.py import_franchises', 'Seasons, movies, extras and upcoming entries for every series (weekly).'],
 ]
 
 function Status({ value }) {

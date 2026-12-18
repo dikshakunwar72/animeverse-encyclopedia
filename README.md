@@ -41,6 +41,7 @@ copy .env.example .env          # macOS/Linux: cp .env.example .env  — then se
 python manage.py migrate
 python manage.py import_catalog    # fetches the anime catalog from AniList (~1 minute)
 python manage.py import_characters # characters + voice actors for every title (resumable, ~30 minutes)
+python manage.py import_franchises # seasons, movies, extras and upcoming entries per series (~3 minutes)
 python manage.py sync_ratings      # AniList + Kitsu (+ MyAnimeList) ratings for every title (~5 minutes)
 python manage.py seed_industry_awards               # sourced official award records
 python manage.py seed_community_awards --year 2026  # opens a fan-vote edition (see below)
@@ -94,6 +95,7 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 | GET    | `/api/users/<username>/`     | Public profile (404 if the profile is private) |
 | GET    | `/api/anime/`                | Paginated list. Filters: `q`, `category`, `genre`, `studio`, `format`, `status`, `season`, `year`, `year_min`, `year_max`, `country`. Sort: `popularity`, `score`, `trending`, `newest`, `oldest`, `title`. `page`, `page_size` (max 60). |
 | GET    | `/api/anime/<slug>/`         | Full detail: titles, synopsis, studios, producers, themes, relations, per-provider ratings |
+| GET    | `/api/anime/<slug>/franchise/` | The title's series: main story in watch (release) order, extras with their role, counts of seasons, movies, specials and upcoming entries |
 | GET    | `/api/anime/random/`         | Random title; accepts the same filters as the list. Signed in, `exclude=completed\|listed` skips titles on your watchlist. Returns `pool_size`. |
 | GET    | `/api/genres/?kind=genre\|theme` | Genres or themes with title counts |
 | GET    | `/api/categories/`           | The 20 AnimeVerse collections with counts and preview posters |
@@ -161,6 +163,16 @@ In development Vite forwards `/api/*` to `http://127.0.0.1:8000`, so no CORS set
 - Reports are private. When `REVIEW_REPORT_FLAG_THRESHOLD` (default 3) different users have open reports on a review, it is hidden until a moderator decides. The author still sees it, with its state. Moderators hide or restore reviews from the Django admin, which resolves the reports.
 - Community awards are labelled as fan votes everywhere. Vote counts stay hidden until voting closes.
 - Official industry awards (Academy Awards, Japan Academy Film Prize) are added only after checking each entry against its source, which is linked on every row. The list is not exhaustive.
+
+## Seasons and watch order
+
+Each anime page lists its whole series, including seasons, movies, OVAs and announced entries that are not in the AnimeVerse catalog yet (linked to AniList instead).
+
+- `import_franchises` follows AniList's prequel, sequel, parent, side-story and recap links from every catalog title. Spin-offs and alternative versions are listed but their own links are not followed, so one series never pulls in a whole universe; character crossovers and music videos are ignored.
+- The **main story** is the prequel/sequel chain with the most catalog titles, shown in release order (the usual way to watch). AniList publishes no official watch order, so the page says how the order was made.
+- **Extras** are grouped by role (side story, recap, spin-off or related series, alternative version). Side stories and recaps say which main entry they were released after.
+- **Upcoming** entries show their expected date, or "date not announced". AniList lists split seasons (Part 1, Part 2) as separate entries, and the page says so.
+- Re-run `import_franchises` weekly (or after `import_catalog`) so new seasons and announcements appear.
 
 ## Staff dashboard
 

@@ -146,6 +146,8 @@ class Anime(TimeStampedModel):
     next_episode = models.PositiveSmallIntegerField(null=True, blank=True)
     next_episode_at = models.DateTimeField(null=True, blank=True, db_index=True)
     schedule_checked_at = models.DateTimeField(null=True, blank=True)
+    franchise = models.ForeignKey("Franchise", on_delete=models.SET_NULL, null=True, blank=True,
+                                  related_name="catalog_anime", help_text="Set by import_franchises.")
 
     class Meta:
         ordering = ["-popularity"]
@@ -289,3 +291,62 @@ class AnimeUpdate(models.Model):
 
     def __str__(self):
         return f"{self.anime}: {self.get_kind_display()}{f' {self.episode}' if self.episode else ''}"
+
+
+class Franchise(TimeStampedModel):
+    """
+    A series as AniList links it: the main story (prequels and sequels) plus side stories,
+    recaps, spin-offs and alternative versions. Entries need not be in the AnimeVerse catalog.
+    Built by `import_franchises`; nothing here is entered by hand.
+    """
+
+    name = models.CharField(max_length=255)
+    fetched_at = models.DateTimeField()
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self):
+        return self.name
+
+
+class FranchiseEntry(models.Model):
+    class Role(models.TextChoices):
+        MAIN = "main", "Main story"
+        SIDE_STORY = "side_story", "Side story"
+        PARENT = "parent", "Parent story"
+        RECAP = "recap", "Recap"
+        SPIN_OFF = "spin_off", "Spin-off or related series"
+        ALTERNATIVE = "alternative", "Alternative version"
+
+    franchise = models.ForeignKey(Franchise, on_delete=models.CASCADE, related_name="entries")
+    anilist_id = models.PositiveIntegerField()
+    anime = models.ForeignKey(Anime, on_delete=models.SET_NULL, null=True, blank=True, related_name="franchise_entries",
+                              help_text="The catalog page, when AnimeVerse has this title.")
+    role = models.CharField(max_length=12, choices=Role.choices)
+    title = models.CharField(max_length=255)
+    title_native = models.CharField(max_length=255, blank=True)
+    format = models.CharField(max_length=10, choices=Anime.Format.choices, blank=True)
+    status = models.CharField(max_length=20, choices=Anime.Status.choices, blank=True)
+    episodes = models.PositiveIntegerField(null=True, blank=True)
+    season = models.CharField(max_length=6, choices=Anime.Season.choices, blank=True)
+    season_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    # AniList dates can be partial (only a year, or year and month), so the parts are stored separately.
+    start_year = models.PositiveSmallIntegerField(null=True, blank=True)
+    start_month = models.PositiveSmallIntegerField(null=True, blank=True)
+    start_day = models.PositiveSmallIntegerField(null=True, blank=True)
+    cover_image = models.URLField(max_length=500, blank=True)
+    cover_color = models.CharField(max_length=9, blank=True)
+    site_url = models.URLField(max_length=500, blank=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["franchise", "anilist_id"], name="unique_franchise_entry")]
+
+    def __str__(self):
+        return f"{self.franchise}: {self.title}"
+
+    @property
+    def date_key(self):
+        """Sort key: undated entries go last."""
+        return (self.start_year or 9999, self.start_month or 13, self.start_day or 32, self.anilist_id)
+

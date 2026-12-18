@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import AnimeShelf from '../components/anime/AnimeShelf'
+import SeasonGuide from '../components/anime/SeasonGuide'
 import AnimeCast from '../components/characters/AnimeCast'
 import { AnimeLibraryActions } from '../components/library/LibraryActions'
 import { useRecordView } from '../hooks/useRecordView'
@@ -73,6 +74,7 @@ export default function AnimeDetailPage() {
   const { slug } = useParams()
   const { data: a, error, status, loading, reload } = useApi(`/anime/${slug}/`)
   const community = useApi(`/anime/${slug}/community/`)
+  const series = useApi(`/anime/${slug}/franchise/`)
   useDocumentTitle(a?.title)
   useRecordView('anime', a?.slug)
 
@@ -249,7 +251,10 @@ export default function AnimeDetailPage() {
           </aside>
         </div>
 
-        {a.related.length > 0 && (
+        <SeasonGuide franchise={series.data?.franchise} />
+
+        {/* Catalog-only relations, shown when no series data has been imported for this title. */}
+        {series.data && !series.data.franchise && a.related.length > 0 && (
           <div className="mt-16">
             <AnimeShelf
               title="Related anime"
