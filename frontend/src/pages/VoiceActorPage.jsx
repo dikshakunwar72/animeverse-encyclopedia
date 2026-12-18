@@ -33,7 +33,7 @@ export default function VoiceActorPage() {
       </header>
 
       <h2 className="font-display mt-12 mb-4 text-xl font-bold">Roles in the AnimeVerse catalog <span className="text-base font-normal text-slate-500">({va.roles.length})</span></h2>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {va.roles.map((r) => (
           <li key={r.character.slug} className="card flex gap-3 p-3">
             <Link to={`/characters/${r.character.slug}`}><CharacterImage src={r.character.image} name={r.character.name} className="h-20 w-15 rounded-xl" /></Link>

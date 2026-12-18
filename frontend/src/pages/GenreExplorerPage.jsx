@@ -29,7 +29,7 @@ export default function GenreExplorerPage() {
       </header>
 
       {categories.error && <ErrorState message={categories.error} onRetry={categories.reload} />}
-      <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {(categories.data || Array.from({ length: 8 }, () => null)).map((c, i) => (
           <li key={c?.slug || i}>
             {c ? (

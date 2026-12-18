@@ -140,7 +140,7 @@ export default function CharacterEncyclopediaPage() {
         {list.error ? <ErrorState message={list.error} onRetry={list.reload} />
           : !list.loading && list.data?.count === 0 ? <EmptyState title="No characters match">Try clearing a filter. Ages are filtered only where a source states them.</EmptyState>
             : characterLayout === 'list' ? (
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                 {list.loading ? Array.from({ length: 12 }, (_, i) => <div key={i} className="skeleton h-21 rounded-2xl" />)
                   : list.data.results.map((c) => <CharacterRow key={c.slug} character={c} />)}
               </div>

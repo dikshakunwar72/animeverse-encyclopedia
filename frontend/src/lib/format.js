@@ -6,8 +6,9 @@ const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFracti
 export const formatNumber = (n) => (n == null ? NA : nf.format(n))
 export const formatCompact = (n) => (n == null ? NA : compact.format(n))
 
+// toLocaleString, not toLocaleDateString: the latter throws on time options such as timeStyle.
 export const formatDate = (iso, opts = { year: 'numeric', month: 'short', day: 'numeric' }) =>
-  iso ? new Date(iso).toLocaleDateString('en', opts) : NA
+  iso ? new Date(iso).toLocaleString('en', opts) : NA
 
 export const COUNTRIES = { JP: 'Japan', CN: 'China', KR: 'South Korea', TW: 'Taiwan' }
 

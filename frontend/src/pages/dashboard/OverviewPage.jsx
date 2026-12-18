@@ -48,7 +48,7 @@ export default function OverviewPage() {
   const dash = useDashboard()
   const { data, error, reload } = useApi('/dashboard/overview/')
   if (error) return <ErrorState message={error} onRetry={reload} />
-  if (!data) return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">{[...Array(8)].map((_, i) => <div key={i} className="skeleton h-28" />)}</div>
+  if (!data) return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">{[...Array(8)].map((_, i) => <div key={i} className="skeleton h-28" />)}</div>
 
   const { members, community, content, queues } = data
   const series = (rows) => rows.map((d) => ({ key: d.date, label: dayLabel(d.date), value: d.count }))
@@ -57,7 +57,7 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-8">
-      <section aria-label="Work waiting" className="grid gap-3 sm:grid-cols-3">
+      <section aria-label="Work waiting" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <Tile label="Flagged reviews" value={queues.flagged_reviews} detail="Hidden automatically after reports"
           to={dash.sections.moderation ? '/dashboard/moderation' : undefined} />
         <Tile label="Open reports" value={queues.open_reports} detail="Waiting for a moderator"
@@ -68,7 +68,7 @@ export default function OverviewPage() {
 
       <section aria-labelledby="stats-members">
         <h2 id="stats-members" className="font-display mb-3 text-lg font-bold">Members & ratings</h2>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Tile label="Members" value={formatNumber(members.total)} detail={`+${members.new_7d} this week · ${members.staff} staff`} />
           <Tile label="Active (30 days)" value={formatNumber(members.active_30d)} detail="Signed in during the last 30 days" />
           <Tile label="Member ratings" value={formatNumber(community.ratings)} detail={`${community.rated_titles} ${community.rated_titles === 1 ? 'title' : 'titles'} · +${community.ratings_30d} in 30 days`} />
@@ -77,7 +77,7 @@ export default function OverviewPage() {
         </div>
       </section>
 
-      <section aria-label="Activity over the last 30 days" className="grid gap-4 xl:grid-cols-3">
+      <section aria-label="Activity over the last 30 days" className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         <BarChart title="Sign-ups per day" summary={`${sum(data.series.signups)} in the last ${data.series.days} days`}
           data={series(data.series.signups)} tick={weekly} width={340} />
         <BarChart title="Ratings per day" summary={`${sum(data.series.ratings)} in the last ${data.series.days} days`}
@@ -86,7 +86,7 @@ export default function OverviewPage() {
           data={series(data.series.reviews)} tick={weekly} color="var(--series-3)" width={340} />
       </section>
 
-      <section aria-label="Rating statistics" className="grid gap-4 lg:grid-cols-[1.2fr_1fr_1fr]">
+      <section aria-label="Rating statistics" className="grid grid-cols-1 gap-4 lg:grid-cols-[1.2fr_1fr_1fr]">
         <BarChart title="Member score distribution" summary="How often each 1–10 score has been given"
           data={data.score_distribution.map((d) => ({ key: d.score, label: String(d.score), value: d.count, tooltip: `Score ${d.score}` }))}
           color="var(--series-1)" width={360} />
@@ -94,7 +94,7 @@ export default function OverviewPage() {
         <TitleList title="Most rated by members" items={data.most_rated} empty="No member ratings yet." />
       </section>
 
-      <section aria-label="Catalog size" className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <section aria-label="Catalog size" className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {[['Anime', content.anime], ['Characters', content.characters], ['Voice actors', content.voice_actors],
           ['Relationships', content.relationships], ['Curated entries', content.curated]].map(([label, n]) => (
           <div key={label} className="rounded-2xl border border-violet-200/70 px-4 py-3 dark:border-white/10">
@@ -104,7 +104,7 @@ export default function OverviewPage() {
         ))}
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="card p-5" aria-labelledby="sync-h">
           <div className="flex items-center justify-between">
             <h2 id="sync-h" className="font-semibold">Data sync health</h2>

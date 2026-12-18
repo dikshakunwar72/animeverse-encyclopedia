@@ -94,12 +94,12 @@ export default function CommunitySection({ slug, title, summary }) {
   })
 
   if (summary.error) return <ErrorState message={summary.error} onRetry={summary.reload} />
-  if (!data) return <div className="grid gap-4 sm:grid-cols-2"><div className="skeleton h-48 rounded-3xl" /><div className="skeleton h-48 rounded-3xl" /></div>
+  if (!data) return <div className="grid grid-cols-1 gap-4 sm:grid-cols-2"><div className="skeleton h-48 rounded-3xl" /><div className="skeleton h-48 rounded-3xl" /></div>
 
   const mine = data.my_review
   return (
     <div className="space-y-6">
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <RatingCard stats={data.rating} reviewCount={data.review_count} />
         <MyRating slug={slug} value={data.my_rating} hasReview={Boolean(mine)}
           onSaved={(d) => patch({ my_rating: d.my_rating, rating: d.rating, ...(mine ? { my_review: { ...mine, score: d.my_rating } } : {}) })} />

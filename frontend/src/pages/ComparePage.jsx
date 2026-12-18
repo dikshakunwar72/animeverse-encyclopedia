@@ -197,7 +197,7 @@ function Comparison({ slugs }) {
 
       <section aria-labelledby="popularity" className="space-y-4">
         <h2 id="popularity" className="font-display text-xl font-bold">Popularity</h2>
-        <div className="grid gap-4 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <BarChart title="AniList favourites" source="Source: AniList" chars={chars} value={(c) => c.favourites} />
           <BarChart title="Favourited by AnimeVerse members" source="Source: AnimeVerse" chars={chars} value={(c) => c.community_favourites} />
         </div>

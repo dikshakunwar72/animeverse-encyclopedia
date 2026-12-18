@@ -82,7 +82,7 @@ export default function DashboardPage() {
             <section aria-labelledby="continue">
               <SectionHeading id="continue" title="Continue watching" to={d.watchlist_counts.watching > 8 ? '/me/watchlist?status=watching' : undefined} />
               {current.length ? (
-                <div className="grid gap-3 lg:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                   {current.map((e) => (
                     <WatchRow key={e.anime.slug} entry={e} statuses={STATUSES} compact
                       onChange={(updated) => setWatching({ key: d, items: current.map((x) => (x.anime.slug === updated.anime.slug ? updated : x)).filter((x) => x.status === 'watching') })} />
@@ -123,7 +123,7 @@ export default function DashboardPage() {
             <section aria-labelledby="colls">
               <SectionHeading id="colls" title="Your collections" to="/me/collections" linkLabel="Manage" />
               {d.collections.length ? (
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{d.collections.map((c) => <CollectionCard key={c.id} collection={c} />)}</div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{d.collections.map((c) => <CollectionCard key={c.id} collection={c} />)}</div>
               ) : (
                 <EmptyState title="No collections yet" action={<Link to="/me/collections" className="btn-primary mt-4">Create a collection</Link>}>
                   Group anime and characters any way you like: villains, couples, comfort shows.

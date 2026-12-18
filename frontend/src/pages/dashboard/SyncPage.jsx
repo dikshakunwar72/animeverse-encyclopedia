@@ -35,7 +35,7 @@ export default function SyncPage() {
     <div className="space-y-8">
       <section aria-labelledby="providers-h">
         <h2 id="providers-h" className="font-display mb-3 text-lg font-bold">Providers</h2>
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {s.providers.map((p) => {
             const cover = p.linked_titles ? Math.round((p.titles_with_rating / p.linked_titles) * 100) : 0
             return (
@@ -63,7 +63,7 @@ export default function SyncPage() {
         </div>
       </section>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="card p-5" aria-labelledby="sched-h">
           <h2 id="sched-h" className="font-semibold">Airing schedule & characters</h2>
           <dl className="mt-3 space-y-1.5 text-sm">

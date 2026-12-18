@@ -27,7 +27,7 @@ function Ratings() {
   }
   const s = data.summary
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_22rem]">
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">
           <p className="text-sm text-slate-600 dark:text-slate-400">{s.count} titles · your average {s.average?.toFixed(2)} / 10</p>
@@ -36,7 +36,7 @@ function Ratings() {
             {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </div>
-        <ul className="grid gap-2 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {data.results.map((r) => (
             <li key={r.anime.slug}>
               <Link to={`/anime/${r.anime.slug}`} className="card group flex items-center gap-3 p-2.5 transition hover:-translate-y-0.5">

@@ -190,7 +190,7 @@ export default function CharacterDetailPage() {
 
             <Section id="abilities" title="Abilities & powers">
               {c.abilities.length === 0 ? <Unverified what="abilities, techniques or weapons" /> : (
-                <ul className="grid gap-4 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   {c.abilities.map((a, i) => (
                     <li key={i} className="card p-4 text-sm">
                       <p className="text-xs font-semibold text-violet-600 uppercase dark:text-violet-300">{a.category}</p>
@@ -210,7 +210,7 @@ export default function CharacterDetailPage() {
                   {[['Confirmed', confirmed], ['Interpretations & fan theories', interpretations]].map(([title, rels]) => rels.length > 0 && (
                     <div key={title}>
                       <h3 className="mb-2 text-sm font-semibold text-slate-500">{title}</h3>
-                      <ul className="grid gap-3 sm:grid-cols-2">
+                      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                         {rels.map((r, i) => (
                           <li key={i}>
                             <Link to={`/characters/${r.character.slug}`} className="card group flex items-center gap-3 p-3 hover:shadow-lg">
@@ -259,7 +259,7 @@ export default function CharacterDetailPage() {
                     <Wrapper key={group.language} className={primary ? '' : 'group/lang rounded-2xl border border-fuchsia-100 px-4 py-3 dark:border-white/5'}>
                       {primary ? <h3 className="mb-2 text-sm font-semibold text-slate-500">{group.language}</h3>
                         : <summary className="cursor-pointer text-sm font-semibold text-slate-500">{group.language} <span className="font-normal">({group.actors.length})</span></summary>}
-                      <ul className={`grid gap-3 md:grid-cols-2 ${primary ? '' : 'mt-3'}`}>
+                      <ul className={`grid grid-cols-1 gap-3 md:grid-cols-2 ${primary ? '' : 'mt-3'}`}>
                         {group.actors.map((va) => (
                           <li key={va.slug} className="card flex gap-3 p-3">
                             <Link to={`/voice-actors/${va.slug}`} className="shrink-0"><CharacterImage src={va.image} name={va.name} className="h-20 w-15 rounded-xl" /></Link>

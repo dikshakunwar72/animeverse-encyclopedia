@@ -8,13 +8,13 @@ export default function AnimeCast({ slug }) {
   const { data, loading, error } = useApi(`/anime/${slug}/characters/`)
   const [expanded, setExpanded] = useState(false)
   if (error) return <p className="text-sm text-slate-500">Characters could not be loaded.</p>
-  if (loading) return <div className="grid gap-3 sm:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <div key={i} className="skeleton h-24 rounded-2xl" />)}</div>
+  if (loading) return <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{Array.from({ length: 4 }, (_, i) => <div key={i} className="skeleton h-24 rounded-2xl" />)}</div>
   if (!data.length) return <p className="text-sm text-slate-500 italic">No characters are listed for this title yet.</p>
 
   const shown = expanded ? data : data.slice(0, 8)
   return (
     <>
-      <ul className="grid gap-3 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {shown.map(({ character: c, role_display: role, voice_actors: vas }) => {
           const va = vas.Japanese || Object.values(vas)[0]
           const en = vas.English

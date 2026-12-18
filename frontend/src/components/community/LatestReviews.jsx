@@ -11,13 +11,13 @@ export default function LatestReviews() {
     <section aria-labelledby="latest-reviews">
       <SectionHeading id="latest-reviews" title="Latest community reviews" subtitle="From AnimeVerse members. Spoiler-marked reviews are left out here." to="/reviews" />
       {loading ? (
-        <div className="grid gap-4 md:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-44 rounded-3xl" />)}</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-44 rounded-3xl" />)}</div>
       ) : !data?.results.length ? (
         <p className="rounded-2xl border border-dashed border-violet-300 p-6 text-sm text-slate-600 dark:border-white/15 dark:text-slate-400">
           No reviews yet. Open any anime page and be the first to write one.
         </p>
       ) : (
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 md:grid-cols-3">
           {data.results.map((r) => (
             <li key={r.id}>
               <Link to={`/anime/${r.anime.slug}#reviews`} className="card group flex h-full gap-4 p-4 transition hover:-translate-y-0.5 hover:shadow-lg">

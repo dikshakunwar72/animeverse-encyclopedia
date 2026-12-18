@@ -25,7 +25,7 @@ const TABS = {
 
 function VoiceActorList({ items }) {
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((v) => (
         <li key={v.slug}>
           <Link to={`/voice-actors/${v.slug}`} className="card flex items-center gap-3 p-2.5 hover:shadow-md">
@@ -132,7 +132,7 @@ function Overview({ q, setParam }) {
       {reviews.data?.count > 0 && (
         <section aria-labelledby="r-reviews">
           {heading('r-reviews', `Reviews mentioning “${q}”`, more('reviews', reviews.data.count, 'All reviews'))}
-          <ul className="grid gap-3 md:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {reviews.data.results.map((r) => (
               <li key={r.id}>
                 <Link to={`/anime/${r.anime.slug}#reviews`} className="card block p-4 transition hover:-translate-y-0.5">

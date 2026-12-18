@@ -180,7 +180,7 @@ function CharacterRankings({ params, update }) {
                 {list.data.results.slice(0, 6).map((c, i) => <CharacterCard key={c.slug} character={c} rank={i + 1} />)}
               </div>
             )}
-            <ol className="grid gap-3 md:grid-cols-2" start={page === 1 ? 7 : (page - 1) * 30 + 1}>
+            <ol className="grid grid-cols-1 gap-3 md:grid-cols-2" start={page === 1 ? 7 : (page - 1) * 30 + 1}>
               {list.data.results.slice(page === 1 ? 6 : 0).map((c, i) => (
                 <li key={c.slug} className="flex items-center gap-3">
                   <span className="font-display w-10 text-right text-lg font-bold text-slate-400">{(page - 1) * 30 + (page === 1 ? 7 : 1) + i}</span>
@@ -207,7 +207,7 @@ function StudioRankings({ params, update }) {
       {data && <p className="mt-3 max-w-3xl text-xs text-slate-500">{data.methodology} Studios need at least {data.min_titles} titles.</p>}
       <div className="mt-6">
         {error ? <ErrorState message={error} onRetry={reload} /> : loading ? <div className="skeleton h-96 rounded-2xl" /> : (
-          <ol className="grid gap-2 md:grid-cols-2">
+          <ol className="grid grid-cols-1 gap-2 md:grid-cols-2">
             {data.results.map((s) => (
               <li key={s.slug}>
                 <Link to={`/anime?studio=${s.slug}`} className="card group flex items-center gap-4 p-4 hover:shadow-lg">

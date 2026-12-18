@@ -21,11 +21,11 @@ export default function AccountHeader({ title, subtitle, children }) {
       <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
         <div className="flex flex-wrap items-center gap-5">
           <Avatar src={user?.avatar} name={user?.name} size="lg" />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-48 flex-1">
             <h1 className="font-display text-2xl font-bold sm:text-3xl">{title}</h1>
             {subtitle && <p className="mt-1 text-slate-600 dark:text-slate-400">{subtitle}</p>}
           </div>
-          {children}
+          {children && <div className="flex shrink-0 flex-wrap gap-2">{children}</div>}
         </div>
         <nav aria-label="Your account" className="-mx-4 mt-8 overflow-x-auto px-4 sm:mx-0 sm:px-0">
           <ul className="flex gap-1">

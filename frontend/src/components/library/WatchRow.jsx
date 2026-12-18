@@ -36,7 +36,7 @@ export default function WatchRow({ entry, statuses, onChange, onRemove, compact 
         <img src={a.cover_image} alt="" loading="lazy" className="h-24 w-16 rounded-lg object-cover" style={{ backgroundColor: a.cover_color || undefined }} />
       </Link>
       <div className="min-w-0 flex-1">
-        <Link to={`/anime/${a.slug}`} className="line-clamp-1 font-semibold hover:text-violet-700 dark:hover:text-violet-300">{a.title}</Link>
+        <Link to={`/anime/${a.slug}`} className="line-clamp-2 font-semibold break-words hover:text-violet-700 sm:line-clamp-1 dark:hover:text-violet-300">{a.title}</Link>
         <p className="text-xs text-slate-500">{[a.format_display, a.year, total ? `${total} ep` : null].filter(Boolean).join(' · ')}</p>
         <div className="mt-2 flex items-center gap-3">
           <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-violet-100 dark:bg-white/10" role="progressbar" aria-label="Progress"

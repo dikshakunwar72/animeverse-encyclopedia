@@ -27,7 +27,7 @@ export function ContentIndexPage() {
       {Object.entries(groups).map(([group, items]) => (
         <section key={group} aria-labelledby={`g-${group}`}>
           <h2 id={`g-${group}`} className="mb-2 text-xs font-semibold tracking-widest text-slate-500 uppercase">{group}</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((r) => (
               <li key={r.key}>
                 <Link to={`/dashboard/content/${r.key}`} className="card flex items-center justify-between p-4 transition hover:border-violet-400">

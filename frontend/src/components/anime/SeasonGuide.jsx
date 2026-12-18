@@ -120,7 +120,7 @@ export default function SeasonGuide({ franchise }) {
             {Object.entries(groups).map(([label, items]) => (
               <div key={label}>
                 <h3 className="mb-3 text-xs font-semibold tracking-widest text-slate-500 uppercase">{label}</h3>
-                <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map((x) => <li key={x.anilist_id}><EntryCard entry={x} compact /></li>)}
                 </ul>
               </div>

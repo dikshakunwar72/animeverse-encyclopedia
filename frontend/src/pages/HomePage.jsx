@@ -175,7 +175,7 @@ export default function HomePage() {
         </section>
 
         {cotd && (
-          <section aria-labelledby="cotd-h" className="grid gap-6 lg:grid-cols-[22rem_1fr]">
+          <section aria-labelledby="cotd-h" className="grid grid-cols-1 gap-6 lg:grid-cols-[22rem_1fr]">
             <Link to={`/characters/${cotd.slug}`} className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-fuchsia-600 via-violet-700 to-midnight-900 p-6 text-white shadow-2xl shadow-fuchsia-900/20">
               <p className="text-xs font-semibold tracking-[0.3em] text-sakura-300 uppercase">Character of the day</p>
               <div className="mt-4 flex gap-4">
@@ -199,7 +199,7 @@ export default function HomePage() {
 
         <LatestReviews />
 
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <Link to="/awards" className="group rounded-2xl bg-gradient-to-br from-violet-500/20 to-sakura-400/10 p-6 ring-1 ring-violet-400/30 transition hover:ring-violet-400">
             <p className="text-xs font-semibold tracking-widest text-violet-600 uppercase dark:text-violet-300">Anime Awards</p>
             <p className="mt-1 font-semibold">Vote in the AnimeVerse Community Awards →</p>
@@ -214,7 +214,7 @@ export default function HomePage() {
 
         <section aria-labelledby="news">
           <SectionHeading id="news" title="AnimeVerse announcements" />
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <article className="card p-5">
               <p className="text-xs text-slate-500">{d?.data_updated_at ? formatDate(d.data_updated_at) : ''}</p>
               <h3 className="mt-1 font-semibold">The character encyclopedia is open</h3>

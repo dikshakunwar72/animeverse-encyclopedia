@@ -41,11 +41,11 @@ export default function CollectionsPage() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_22rem]">
         <div>
           {error ? <ErrorState message={error} onRetry={reload} />
-            : loading ? <div className="grid gap-4 sm:grid-cols-2">{[1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-64 rounded-2xl" />)}</div>
+            : loading ? <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{[1, 2, 3, 4].map((i) => <div key={i} className="skeleton h-64 rounded-2xl" />)}</div>
               : data.length === 0 ? (
                 <EmptyState title="No collections yet">Create one on the right, then add anime and characters from their pages.</EmptyState>
               ) : (
-                <div className="grid gap-4 sm:grid-cols-2">{data.map((c) => <CollectionCard key={c.id} collection={c} />)}</div>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">{data.map((c) => <CollectionCard key={c.id} collection={c} />)}</div>
               )}
         </div>
         <aside>

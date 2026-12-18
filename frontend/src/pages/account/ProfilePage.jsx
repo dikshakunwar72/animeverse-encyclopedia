@@ -33,8 +33,8 @@ export default function ProfilePage() {
           )}
           <div className="flex flex-wrap items-center gap-6">
             <Avatar src={p.avatar} name={p.name} size="xl" />
-            <div className="min-w-0 flex-1">
-              <h1 className="font-display text-3xl font-bold sm:text-4xl">{p.name}</h1>
+            <div className="min-w-48 flex-1">
+              <h1 className="font-display text-3xl font-bold break-words sm:text-4xl">{p.name}</h1>
               <p className="text-slate-500">@{p.username} · joined {formatDate(p.date_joined, { year: 'numeric', month: 'long' })}</p>
               {p.bio && <p className="mt-3 max-w-2xl whitespace-pre-line text-slate-700 dark:text-slate-300">{p.bio}</p>}
             </div>
@@ -62,7 +62,7 @@ export default function ProfilePage() {
         <section aria-labelledby="p-colls">
           <SectionHeading id="p-colls" title={p.is_owner ? 'Collections' : 'Public collections'} />
           {p.collections.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{p.collections.map((c) => <CollectionCard key={c.id} collection={c} />)}</div>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">{p.collections.map((c) => <CollectionCard key={c.id} collection={c} />)}</div>
           ) : <p className="text-slate-500">No {p.is_owner ? '' : 'public '}collections yet.</p>}
         </section>
         {p.community.reviews > 0 && (
